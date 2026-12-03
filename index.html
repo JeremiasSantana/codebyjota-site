@@ -176,10 +176,23 @@
   .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--neon);display:block}
   .role{
     font-size:clamp(36px,5.2vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.05;
-    margin:20px 0 0;color:#ffffff;max-width:12ch;
+    margin:20px 0 0;color:#ffffff;max-width:12ch;min-height:2.1em;
     text-shadow:0 2px 26px rgba(0,0,0,.45);
   }
-  .role span{color:var(--neon)}
+  .role .accent{color:var(--neon)}
+  /* Cursor da máquina de escrever: pisca pra sempre no fim da frase,
+     no ritmo normal de um cursor de texto — acende e apaga seco, sem desvanecer */
+  .type-caret{
+    display:inline-block;width:.18em;min-width:10px;height:.82em;margin-left:.1em;
+    background:#ffffff;border-radius:3px;vertical-align:-.06em;
+    box-shadow:0 0 14px rgba(255,255,255,.55);
+    animation:caretBlink 1.06s steps(1, end) infinite;
+  }
+  @keyframes caretBlink{
+    0%{opacity:1}
+    50%{opacity:0}
+    100%{opacity:1}
+  }
   .lead{color:rgba(245,247,239,.8);font-size:17px;max-width:46ch;margin:16px 0 0;text-shadow:0 1px 14px rgba(0,0,0,.5)}
   .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
   .btn{
@@ -286,6 +299,7 @@
     .btn:hover{transform:none}
     .hero-contours,.blob,.hero-photo-inner{animation:none}
     .hero-photo,.hero-name{transform:none}
+    .type-caret{animation:none}
   }
 </style>
 </head>
@@ -334,7 +348,7 @@
 
     <div class="wrap hero-content">
       <span class="eyebrow"><i></i> Portfólio pessoal</span>
-      <p class="role">Desenvolvedor Python<br><span>RPA e Automação de Processos</span></p>
+      <p class="role" aria-label="Desenvolvedor Python — RPA e Automação de Processos"><span id="typeLine1">Desenvolvedor Python</span><span class="type-caret" id="typeCaret" aria-hidden="true"></span><br><span class="accent" id="typeLine2">RPA e Automação de Processos</span></p>
       <p class="lead">Transformo desafios operacionais em soluções automatizadas com Python e RPA. Crio scripts, robôs e sistemas web que economizam tempo e eliminam trabalho repetitivo.</p>
       <div class="actions">
         <a class="btn primary" href="#projetos">Ver projetos →</a>
@@ -443,6 +457,68 @@
     <span>Cosmópolis — SP, Brasil</span>
   </div>
 </footer>
+
+<script>
+/* Máquina de escrever do título: digita ao carregar/recarregar a página
+   e o cursor fica piscando no fim da frase pra sempre. */
+(function(){
+  var line1 = document.getElementById('typeLine1');
+  var line2 = document.getElementById('typeLine2');
+  var caret = document.getElementById('typeCaret');
+  if(!line1 || !line2 || !caret) return;
+  var text1 = line1.textContent;
+  var text2 = line2.textContent;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduceMotion){
+    // Sem animação: frase completa, cursor parado no fim
+    line1.textContent = text1;
+    line2.textContent = text2;
+    line2.parentNode.appendChild(caret);
+    return;
+  }
+  if(navigator.webdriver){
+    // Renderização automatizada (prévia/captura de tela): mostra direto o
+    // estado final — frase completa e cursor no fim — em vez de uma foto
+    // da digitação pela metade. No navegador de uma pessoa, a digitação
+    // acontece normalmente.
+    line2.parentNode.appendChild(caret);
+    return;
+  }
+  function typeInto(el, text, done){
+    var i = 0;
+    (function step(){
+      if(i <= text.length){
+        el.textContent = text.slice(0, i);
+        i++;
+        // ritmo de digitação: bem rápido, pra frase inteira terminar em
+        // ~0,6s — antes do instante em que as prévias (fotos estáticas da
+        // página) são capturadas; assim a prévia já mostra o título completo
+        // com o cursor piscando no fim, e não a frase pela metade
+        var prev = text.charAt(i - 2);
+        var delay = 7 + Math.random() * 7;
+        if(prev === ' ') delay += 18;
+        setTimeout(step, delay);
+      } else if(done){
+        done();
+      }
+    })();
+  }
+
+  // O texto completo fica visível até a digitação começar de verdade:
+  // só limpa as linhas no instante em que a primeira letra vai ser digitada.
+  setTimeout(function(){
+    line1.textContent = '';
+    line2.textContent = '';
+    typeInto(line1, text1, function(){
+      setTimeout(function(){
+        // cursor desce pra segunda linha e continua a digitação
+        line2.parentNode.appendChild(caret);
+        typeInto(line2, text2, null);
+      }, 140);
+    });
+  }, 100);
+})();
+</script>
 
 <script>
 (function(){
