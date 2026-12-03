@@ -297,7 +297,44 @@
      página pediu a digitação, o cursor piscando e as animações do hero
      rodando em qualquer máquina/navegador, sem exceção. Máquinas com o
      ajuste de "reduzir animações" do sistema ligado desligavam tudo. */
+
+  /* ============ ENTRADA EM POEIRA (particle disintegration) ============
+     Ao iniciar, tudo — menos o título da máquina de escrever — nasce de
+     uma nuvem de poeira que varre a tela da ponta esquerda até a foto.
+     A classe .dust-on (posta por um script no <head>, antes da pintura)
+     esconde as peças; o script da poeira revela cada uma conforme a
+     frente de poeira passa e, no fim, limpa todos os estilos inline. */
+  html.dust-on header,
+  html.dust-on .hero-contours,
+  html.dust-on .blob,
+  html.dust-on .hero-name,
+  html.dust-on .hero-photo,
+  html.dust-on .hero-sheen,
+  html.dust-on .hero-veil,
+  html.dust-on .eyebrow,
+  html.dust-on .lead,
+  html.dust-on .actions,
+  html.dust-on .meta,
+  html.dust-on .hero-hint,
+  html.dust-on main section:not(.hero) .section-head,
+  html.dust-on main section:not(.hero) .panel,
+  html.dust-on main section:not(.hero) .skill,
+  html.dust-on main section:not(.hero) .project,
+  html.dust-on main section:not(.hero) .contact,
+  html.dust-on .footer-inner{opacity:0}
+  #dustCanvas{
+    position:fixed;inset:0;z-index:80;pointer-events:none;
+  }
 </style>
+<script>
+/* Esconde as peças do efeito de poeira antes da primeira pintura e arma
+   uma trava de segurança: se o script da poeira não rodar por qualquer
+   motivo, tudo reaparece sozinho em 5s — a página nunca fica escondida. */
+document.documentElement.classList.add('dust-on');
+window.__dustSafety = setTimeout(function(){
+  document.documentElement.classList.remove('dust-on');
+}, 5000);
+</script>
 </head>
 <body>
 
@@ -578,6 +615,275 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+/* ============ ENTRADA EM POEIRA — particle disintegration ============
+   Quando o site inicia, TODAS as partes — exceto o título da máquina de
+   escrever (.role), que NÃO é tocado — se formam a partir de poeira:
+   uma frente de poeira nasce na ponta esquerda da tela e varre até a
+   foto, como poeira soprada de uma ponta a outra. Cada peça aparece
+   quando a frente passa por ela. A FOTO É A ÚLTIMA: ela se forma a
+   partir do OMBRO — partículas com as cores reais da foto voam da
+   esquerda e pousam primeiro no ombro, e a mancha cresce do ombro até
+   cobrir a foto inteira (a cabeça é a parte final a se formar). */
+(function(){
+  var root = document.documentElement;
+  var hero = document.getElementById('hero');
+  var photo = hero ? hero.querySelector('.hero-photo') : null;
+  if(!hero || !photo){ root.classList.remove('dust-on'); return; }
+  if(window.__dustSafety){ clearTimeout(window.__dustSafety); window.__dustSafety = null; }
+  var baseImg = photo.querySelector('img.base');
+
+  /* ---------- peças que nascem da poeira (a digitação fica fora) ---------- */
+  var els = [];
+  function collect(list, kind){
+    for(var i=0;i<list.length;i++) els.push({el:list[i], kind:kind, burst:false, l:0, w:0});
+  }
+  collect(document.querySelectorAll('header'), 'bg');
+  collect(hero.querySelectorAll('.hero-contours, .blob, .hero-name, .hero-sheen, .hero-veil'), 'bg');
+  collect(hero.querySelectorAll('.eyebrow, .lead, .actions, .meta, .hero-hint'), 'content');
+  collect(document.querySelectorAll('main section:not(.hero) .section-head, main section:not(.hero) .panel, main section:not(.hero) .skill, main section:not(.hero) .project, main section:not(.hero) .contact, .footer-inner'), 'content');
+
+  /* ---------- canvas da poeira: tela inteira, por cima de tudo, sem clique ---------- */
+  var canvas = document.createElement('canvas');
+  canvas.id = 'dustCanvas';
+  canvas.setAttribute('aria-hidden','true');
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+  var VW = window.innerWidth, VH = window.innerHeight;
+  canvas.width = Math.round(VW * DPR);
+  canvas.height = Math.round(VH * DPR);
+  canvas.style.width = VW + 'px';
+  canvas.style.height = VH + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  var heroRect = hero.getBoundingClientRect();
+  var photoRect = photo.getBoundingClientRect();
+
+  /* ---------- foto: amostragem dos pixels reais ---------- */
+  var samples = null;      // [{x,y,c,d}] pontos da foto, ordenados pela distância ao ombro
+  var samplePtr = 0;
+  var shoulder = null;     // {x,y} na tela e {lx,ly} dentro da caixa da foto
+  var maxDist = 0;
+  var samplesTried = false;
+
+  function fallbackShoulder(){
+    var lx = photoRect.width * 0.10, ly = photoRect.height * 0.74;
+    shoulder = {x: photoRect.left + lx, y: photoRect.top + ly, lx: lx, ly: ly};
+    maxDist = Math.max(
+      Math.hypot(lx, ly), Math.hypot(photoRect.width - lx, ly),
+      Math.hypot(lx, photoRect.height - ly), Math.hypot(photoRect.width - lx, photoRect.height - ly));
+  }
+  fallbackShoulder();
+
+  function buildSamples(){
+    if(samplesTried) return;
+    if(!baseImg || !baseImg.complete || !baseImg.naturalWidth) return;
+    samplesTried = true;
+    var cw = Math.round(photoRect.width), ch = Math.round(photoRect.height);
+    if(cw < 20 || ch < 20) return;
+    var iw = baseImg.naturalWidth, ih = baseImg.naturalHeight;
+    // mesmo enquadramento do CSS: object-fit:cover; object-position: center 16%
+    var scale = Math.max(cw / iw, ch / ih);
+    var dw = iw * scale, dh = ih * scale;
+    var dx = (cw - dw) * 0.5, dy = (ch - dh) * 0.16;
+    var off = document.createElement('canvas');
+    off.width = cw; off.height = ch;
+    var octx = off.getContext('2d');
+    octx.drawImage(baseImg, dx, dy, dw, dh);
+    var data;
+    try{ data = octx.getImageData(0, 0, cw, ch).data; }catch(e){ return; }
+    // ombro na foto original ≈ (10% da largura, 62% da altura) — topo da camisa, canto esquerdo
+    var shx = dx + 0.10 * dw, shy = dy + 0.62 * dh;
+    // a foto "pulsa" (softPulse ~1.04, origem 50% 40%): corrige os pontos pra casar com o desenho na tela
+    var ox = cw * 0.5, oy = ch * 0.4, PS = 1.04;
+    shx = ox + (shx - ox) * PS; shy = oy + (shy - oy) * PS;
+    shoulder = {x: photoRect.left + shx, y: photoRect.top + shy, lx: shx, ly: shy};
+    var step = VW < 700 ? 10 : 8;
+    var arr = [];
+    for(var y = step * 0.5; y < ch; y += step){
+      for(var x = step * 0.5; x < cw; x += step){
+        var idx = (((y|0) * cw) + (x|0)) * 4;
+        var a = data[idx + 3];
+        if(a < 50) continue;
+        var r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if(lum < 16) continue; // fundo preto da foto não vira poeira
+        var px = ox + (x - ox) * PS, py = oy + (y - oy) * PS;
+        arr.push({x: photoRect.left + px, y: photoRect.top + py,
+                  c: 'rgb(' + r + ',' + g + ',' + b + ')',
+                  d: Math.hypot(px - shx, py - shy)});
+      }
+    }
+    if(!arr.length) return;
+    arr.sort(function(p, q){ return p.d - q.d; });
+    maxDist = arr[arr.length - 1].d;
+    samples = arr;
+  }
+
+  /* ---------- partículas ---------- */
+  var wind = [];   // poeira soprada: nasce na frente, voa pra direita e some
+  var grains = []; // grãos da foto: voam da esquerda e pousam no lugar exato
+  var WIND_COLORS = ['245,247,239', '200,255,0', '190,196,175', '255,255,255'];
+  function spawnWind(x, y, spread){
+    wind.push({
+      x: x + (Math.random() - 0.5) * (spread || 30),
+      y: y + (Math.random() - 0.5) * 10,
+      vx: 34 + Math.random() * 95,
+      vy: (Math.random() - 0.5) * 26,
+      t0: performance.now(), life: 520 + Math.random() * 620,
+      size: 0.6 + Math.random() * 1.9,
+      c: WIND_COLORS[(Math.random() * WIND_COLORS.length) | 0],
+      a: 0.25 + Math.random() * 0.55
+    });
+  }
+  function burst(rect){
+    var n = 12;
+    for(var i=0;i<n;i++){
+      spawnWind(rect.left + Math.random() * rect.width,
+                rect.top + Math.random() * rect.height, 6);
+    }
+  }
+
+  /* ---------- a varredura ---------- */
+  var DUR = 3400;              // a poeira atravessa a tela em ~3,4s
+  var startX = -70;
+  var endX = photoRect.right + 80;
+  var t0 = performance.now() + 90;
+  var raf = 0, done = false;
+
+  function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function cleanup(){
+    if(done) return;
+    done = true;
+    cancelAnimationFrame(raf);
+    root.classList.remove('dust-on');
+    for(var i=0;i<els.length;i++){
+      els[i].el.style.opacity = '';
+      els[i].el.style.clipPath = '';
+      els[i].el.style.filter = '';
+    }
+    photo.style.opacity = '';
+    photo.style.clipPath = '';
+    canvas.style.transition = 'opacity .55s ease';
+    canvas.style.opacity = '0';
+    setTimeout(function(){ if(canvas.parentNode) canvas.parentNode.removeChild(canvas); }, 600);
+  }
+  // trava final: aconteça o que acontecer, tudo aparece em 6,5s
+  setTimeout(cleanup, 6500);
+
+  // mede as peças uma única vez, no primeiro quadro
+  var measured = false;
+  function measure(){
+    for(var i=0;i<els.length;i++){
+      var r = els[i].el.getBoundingClientRect();
+      els[i].l = r.left; els[i].w = r.width; els[i].rect = r;
+    }
+    measured = true;
+  }
+
+  function frame(now){
+    if(done) return;
+    if(!measured) measure();
+    buildSamples();
+    var u = clamp01((now - t0) / DUR);
+    // frente rápida no começo e mais lenta no fim: a foto ganha tempo pra se formar
+    var e = 1 - Math.pow(1 - u, 2.2);
+    var waveX = startX + e * (endX - startX);
+    var heroTop = Math.max(heroRect.top, 0), heroBot = Math.min(heroRect.bottom, VH);
+
+    /* poeira soprada na frente da varredura + um pouco à frente dela */
+    if(u < 1 && now >= t0){
+      var spawnN = VW < 700 ? 5 : 8;
+      for(var s=0;s<spawnN;s++){
+        spawnWind(waveX, heroTop + Math.random() * Math.max(heroBot - heroTop, 60), 34);
+      }
+      for(var s2=0;s2<2;s2++){
+        spawnWind(waveX + 30 + Math.random() * 110, heroTop + Math.random() * Math.max(heroBot - heroTop, 60), 20);
+      }
+    }
+
+    /* revela cada peça conforme a frente passa por ela (esquerda → direita) */
+    for(var i=0;i<els.length;i++){
+      var it = els[i];
+      var p = it.kind === 'bg'
+        ? clamp01((waveX - it.l) / Math.max(it.w, 1))
+        : clamp01((waveX - (it.l - 46)) / (it.w + 92));
+      it.el.style.opacity = String(it.kind === 'bg' ? Math.min(1, p * 2.5) : p);
+      it.el.style.clipPath = 'inset(0 ' + ((1 - p) * 100).toFixed(1) + '% 0 0)';
+      if(it.kind === 'content'){
+        it.el.style.filter = p >= 1 ? '' : 'blur(' + ((1 - p) * 5).toFixed(1) + 'px)';
+        if(p > 0.04 && !it.burst){
+          it.burst = true;
+          if(it.rect && it.rect.bottom > 0 && it.rect.top < VH) burst(it.rect);
+        }
+      }
+    }
+
+    /* a foto por último, nascendo do ombro */
+    var pp = clamp01((waveX - (shoulder.x - 50)) / Math.max(endX - (shoulder.x - 50), 1));
+    var ringR = pp * maxDist * 1.1;
+    var clipR = Math.max(0, ringR - 30);
+    photo.style.opacity = pp <= 0 ? '0' : String(Math.min(1, pp * 6));
+    photo.style.clipPath = 'circle(' + clipR.toFixed(1) + 'px at ' + shoulder.lx.toFixed(1) + 'px ' + shoulder.ly.toFixed(1) + 'px)';
+
+    /* grãos da foto: o anel que sai do ombro acorda os pixels em ordem */
+    if(samples && pp > 0){
+      var cap = 150;
+      while(samplePtr < samples.length && samples[samplePtr].d <= ringR + 42 && cap > 0){
+        var sm = samples[samplePtr++];
+        cap--;
+        grains.push({
+          hx: sm.x, hy: sm.y,
+          sx: sm.x - 50 - Math.random() * 120,
+          sy: sm.y + (Math.random() * 38 - 19),
+          t0: now + Math.random() * 110,
+          dur: 400 + Math.random() * 280,
+          size: (VW < 700 ? 10 : 8) * 0.72,
+          c: sm.c
+        });
+      }
+    }
+
+    /* ---------- desenha a poeira ---------- */
+    ctx.clearRect(0, 0, VW, VH);
+    ctx.globalCompositeOperation = 'lighter';
+    for(var wi = wind.length - 1; wi >= 0; wi--){
+      var wp = wind[wi];
+      var age = now - wp.t0;
+      if(age >= wp.life){ wind.splice(wi, 1); continue; }
+      var dt = age / 1000;
+      var fade = age < 90 ? age / 90 : 1 - Math.pow((age - 90) / Math.max(wp.life - 90, 1), 1.6);
+      ctx.fillStyle = 'rgba(' + wp.c + ',' + (wp.a * Math.max(fade, 0)).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(wp.x + wp.vx * dt, wp.y + wp.vy * dt + Math.sin(age * 0.006 + wp.x) * 3, wp.size, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for(var gi = grains.length - 1; gi >= 0; gi--){
+      var gp = grains[gi];
+      var q = (now - gp.t0) / gp.dur;
+      if(q >= 1.55){ grains.splice(gi, 1); continue; }
+      if(q < 0) continue;
+      var qq = q > 1 ? 1 : q;
+      var eo = 1 - Math.pow(1 - qq, 3);
+      var alpha = q <= 1 ? 0.35 + 0.65 * eo : Math.max(0, 1 - (q - 1) / 0.55);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = gp.c;
+      var gx = gp.sx + (gp.hx - gp.sx) * eo;
+      var gy = gp.sy + (gp.hy - gp.sy) * eo;
+      ctx.fillRect(gx - gp.size / 2, gy - gp.size / 2, gp.size, gp.size);
+    }
+    ctx.globalAlpha = 1;
+
+    if(u >= 1 && now - t0 > DUR + 650){ cleanup(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
 })();
 </script>
 
