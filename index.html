@@ -125,7 +125,12 @@
      exatamente o mesmo tamanho (672×1495) e o mesmo enquadramento: a
      cabeça foi alinhada entre elas por marcos reais (topo do cabelo,
      nariz e queixo). Como o enquadramento é idêntico, o rastro líquido
-     troca de imagem sem a foto "pular" pra cima ou pro lado. */
+     troca de imagem sem a foto "pular" pra cima ou pro lado.
+     O enquadramento é "contain" ancorado embaixo: o retrato inteiro —
+     cabeça E ombros — aparece dentro da área, com a linha dos ombros
+     apoiada na base do hero. Com "cover" a foto era ampliada até cobrir
+     a largura e a janela visível cortava bem no pescoço: os ombros
+     ficavam de fora e a foto parecia só uma cabeça gigante. */
   .hero-photo{
     position:absolute;top:0;right:0;bottom:0;z-index:2;
     width:min(52%, 560px);
@@ -145,7 +150,7 @@
   }
   .hero-photo img.layer{
     position:absolute;inset:0;width:100%;height:100%;
-    object-fit:cover;object-position:center 24%;
+    object-fit:contain;object-position:center bottom;
     pointer-events:none;
   }
   .hero-photo img.base{z-index:1}
@@ -679,7 +684,9 @@ window.__dustSafety = setTimeout(function(){
   var samplesTried = false;
 
   function fallbackShoulder(){
-    var lx = photoRect.width * 0.10, ly = photoRect.height * 0.84;
+    // estimativa no enquadramento "contain": o retrato fica centrado e
+    // apoiado embaixo; o ombro cai a ~30% da largura e ~76% da altura
+    var lx = photoRect.width * 0.30, ly = photoRect.height * 0.76;
     shoulder = {x: photoRect.left + lx, y: photoRect.top + ly, lx: lx, ly: ly};
     maxDist = Math.max(
       Math.hypot(lx, ly), Math.hypot(photoRect.width - lx, ly),
@@ -694,10 +701,10 @@ window.__dustSafety = setTimeout(function(){
     var cw = Math.round(photoRect.width), ch = Math.round(photoRect.height);
     if(cw < 20 || ch < 20) return;
     var iw = baseImg.naturalWidth, ih = baseImg.naturalHeight;
-    // mesmo enquadramento do CSS: object-fit:cover; object-position: center 24%
-    var scale = Math.max(cw / iw, ch / ih);
+    // mesmo enquadramento do CSS: object-fit:contain; object-position: center bottom
+    var scale = Math.min(cw / iw, ch / ih);
     var dw = iw * scale, dh = ih * scale;
-    var dx = (cw - dw) * 0.5, dy = (ch - dh) * 0.24;
+    var dx = (cw - dw) * 0.5, dy = ch - dh;
     var off = document.createElement('canvas');
     off.width = cw; off.height = ch;
     var octx = off.getContext('2d');
