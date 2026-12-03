@@ -293,13 +293,10 @@
     nav{display:none}
     .header-inner{justify-content:center}
   }
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    .btn:hover{transform:none}
-    .hero-contours,.blob,.hero-photo-inner{animation:none}
-    .hero-photo,.hero-name{transform:none}
-    .type-caret{animation:none}
-  }
+  /* Sem bloco de "prefers-reduced-motion" desligando animações: o dono da
+     página pediu a digitação, o cursor piscando e as animações do hero
+     rodando em qualquer máquina/navegador, sem exceção. Máquinas com o
+     ajuste de "reduzir animações" do sistema ligado desligavam tudo. */
 </style>
 </head>
 <body>
@@ -462,8 +459,10 @@
    é digitado letra por letra, em no máximo 3 segundos no total. Quando a
    digitação termina, o cursor (barra grossa branca) fica no fim da frase
    piscando pra sempre, no ritmo normal de um cursor de texto.
-   A animação roda em qualquer navegador, sem exceção: nada de atalho que
-   pule a digitação. */
+   A animação roda em qualquer navegador e qualquer máquina, sem exceção:
+   nada de atalho que pule a digitação (uma versão anterior obedecia ao
+   ajuste "reduzir animações" do sistema e, em máquinas com ele ligado,
+   a digitação e o piscar do cursor simplesmente não aconteciam). */
 (function(){
   var line1 = document.getElementById('typeLine1');
   var line2 = document.getElementById('typeLine2');
@@ -471,12 +470,6 @@
   if(!line1 || !line2 || !caret) return;
   var text1 = line1.textContent;
   var text2 = line2.textContent;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduceMotion){
-    // Sem animação: frase completa, cursor parado no fim
-    line2.parentNode.appendChild(caret);
-    return;
-  }
 
   // Orçamento de tempo: 250ms de respiro inicial + digitação + 180ms de
   // pausa entre as linhas, tudo somado fica abaixo de 3 segundos.
@@ -523,7 +516,6 @@
   var hero = document.getElementById('hero');
   var reveal = document.getElementById('revealImg');
   if(!hero || !reveal) return;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var N = 7; // trailing blobs -> liquid trail
   var pts = [];
@@ -549,10 +541,8 @@
     var py = ((cy - hr.top) / hr.height) * 2 - 1;
     hero.style.setProperty('--mx', (((cx - hr.left) / hr.width) * 100).toFixed(1) + '%');
     hero.style.setProperty('--my', (((cy - hr.top) / hr.height) * 100).toFixed(1) + '%');
-    if(!reduceMotion){
-      hero.style.setProperty('--px', px.toFixed(3));
-      hero.style.setProperty('--py', py.toFixed(3));
-    }
+    hero.style.setProperty('--px', px.toFixed(3));
+    hero.style.setProperty('--py', py.toFixed(3));
   }
   hero.addEventListener('pointermove', setFromEvent, {passive:true});
   hero.addEventListener('pointerdown', setFromEvent, {passive:true});
@@ -562,7 +552,7 @@
   });
 
   function frame(now){
-    if(!hasPointer && !reduceMotion){
+    if(!hasPointer){
       // idle, like the reference: the liquid keeps wandering on its own
       idleT += 0.008;
       target.x = reveal.offsetWidth  * (0.5 + 0.32 * Math.sin(idleT * 1.3));
