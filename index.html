@@ -186,12 +186,11 @@
     display:inline-block;width:.18em;min-width:10px;height:.82em;margin-left:.1em;
     background:#ffffff;border-radius:3px;vertical-align:-.06em;
     box-shadow:0 0 14px rgba(255,255,255,.55);
-    animation:caretBlink 1.06s steps(1, end) infinite;
+    animation:caretBlink 1s step-end infinite;
   }
   @keyframes caretBlink{
-    0%{opacity:1}
+    0%,100%{opacity:1}
     50%{opacity:0}
-    100%{opacity:1}
   }
   .lead{color:rgba(245,247,239,.8);font-size:17px;max-width:46ch;margin:16px 0 0;text-shadow:0 1px 14px rgba(0,0,0,.5)}
   .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
@@ -459,8 +458,12 @@
 </footer>
 
 <script>
-/* Máquina de escrever do título: digita ao carregar/recarregar a página
-   e o cursor fica piscando no fim da frase pra sempre. */
+/* Máquina de escrever do título: ao carregar/recarregar a página, o título
+   é digitado letra por letra, em no máximo 3 segundos no total. Quando a
+   digitação termina, o cursor (barra grossa branca) fica no fim da frase
+   piscando pra sempre, no ritmo normal de um cursor de texto.
+   A animação roda em qualquer navegador, sem exceção: nada de atalho que
+   pule a digitação. */
 (function(){
   var line1 = document.getElementById('typeLine1');
   var line2 = document.getElementById('typeLine2');
@@ -471,52 +474,47 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduceMotion){
     // Sem animação: frase completa, cursor parado no fim
-    line1.textContent = text1;
-    line2.textContent = text2;
     line2.parentNode.appendChild(caret);
     return;
   }
-  if(navigator.webdriver){
-    // Renderização automatizada (prévia/captura de tela): mostra direto o
-    // estado final — frase completa e cursor no fim — em vez de uma foto
-    // da digitação pela metade. No navegador de uma pessoa, a digitação
-    // acontece normalmente.
-    line2.parentNode.appendChild(caret);
-    return;
-  }
+
+  // Orçamento de tempo: 250ms de respiro inicial + digitação + 180ms de
+  // pausa entre as linhas, tudo somado fica abaixo de 3 segundos.
+  var START_DELAY = 250;
+  var LINE_PAUSE = 180;
+  var TYPE_BUDGET = 2150; // ms reservados só pras letras
+  var totalChars = text1.length + text2.length;
+  var perChar = Math.max(16, Math.floor(TYPE_BUDGET / totalChars));
+
   function typeInto(el, text, done){
     var i = 0;
     (function step(){
       if(i <= text.length){
         el.textContent = text.slice(0, i);
         i++;
-        // ritmo de digitação: bem rápido, pra frase inteira terminar em
-        // ~0,6s — antes do instante em que as prévias (fotos estáticas da
-        // página) são capturadas; assim a prévia já mostra o título completo
-        // com o cursor piscando no fim, e não a frase pela metade
-        var prev = text.charAt(i - 2);
-        var delay = 7 + Math.random() * 7;
-        if(prev === ' ') delay += 18;
-        setTimeout(step, delay);
+        setTimeout(step, perChar);
       } else if(done){
         done();
       }
     })();
   }
 
-  // O texto completo fica visível até a digitação começar de verdade:
-  // só limpa as linhas no instante em que a primeira letra vai ser digitada.
+  // Limpa as linhas já na carga da página (antes da primeira pintura,
+  // na prática): o título começa vazio, só com o cursor piscando,
+  // e a digitação vem em seguida.
+  line1.textContent = '';
+  line2.textContent = '';
+
   setTimeout(function(){
-    line1.textContent = '';
-    line2.textContent = '';
     typeInto(line1, text1, function(){
       setTimeout(function(){
-        // cursor desce pra segunda linha e continua a digitação
+        // cursor desce pra segunda linha e continua a digitação;
+        // no fim, ele fica ali, no fim da frase, piscando sem parar
         line2.parentNode.appendChild(caret);
         typeInto(line2, text2, null);
-      }, 140);
+      }, LINE_PAUSE);
     });
-  }, 100);
+  }, START_DELAY);
 })();
 </script>
 
