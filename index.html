@@ -349,26 +349,200 @@
   .skill-tip-label{display:block;margin:11px 0 3px;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#39FF14}
   .skill-tip p.skill-tip-tools{color:#FFFFFF;font-weight:600;font-size:13px}
 
-  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .project{
-    background:rgba(12,10,18,0.42);
+  /* ============ PROJETOS — Cilindro 3D com física de roleta ============
+     Tambor cilíndrico de verdade (perspective:1200px + preserve-3d):
+     cada painel fica em rotateY(i * step) translateZ(raio), com cantos
+     retos (border-radius:0) e vidro líquido defumado violeta. A seção
+     continua com background:transparent — o marquee de fundo (z-index:0)
+     aparece atrás e através dos painéis. A física (arrasto com torque,
+     inércia, trava magnética no painel da frente), o desvanecimento
+     progressivo por ângulo e o play/pause das demonstrações moram no
+     script do cilindro, no fim do body. */
+  .cyl-shell{position:relative}
+  .cyl-viewport{
+    position:relative;height:548px;overflow:hidden;
+    perspective:1200px;-webkit-perspective:1200px;
+    touch-action:pan-y;cursor:grab;outline:none;user-select:none;-webkit-user-select:none;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+    mask-image:linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);
+  }
+  .cyl-viewport:active{cursor:grabbing}
+  .cyl-viewport:focus-visible{outline:2px solid rgba(57,255,20,0.6);outline-offset:4px}
+  .cyl-drum{
+    position:absolute;left:50%;top:50%;width:0;height:0;
+    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform;
+  }
+  .cyl-panel{
+    position:absolute;left:0;top:0;width:320px;height:500px;
+    margin-left:-160px;margin-top:-250px;
+    background:rgba(12,10,18,0.45);
     -webkit-backdrop-filter:blur(12px) saturate(155%);
     backdrop-filter:blur(12px) saturate(155%);
-    border:1px solid rgba(168,85,247,0.60);border-radius:var(--radius);padding:20px;
-    box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65);
-    position:relative;overflow:hidden;isolation:isolate;color:#fff;
-    display:flex;flex-direction:column;gap:10px;
-    transition:border-color .3s ease, box-shadow .3s ease;
+    border:1px solid rgba(168,85,247,0.55);border-radius:0;
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.35);
+    padding:18px;color:#fff;overflow:hidden;
+    display:flex;flex-direction:column;gap:9px;
+    transition:border-color .35s ease, box-shadow .35s ease;
   }
-  .project:hover{border-color:#C084FC;box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65), 0 0 22px rgba(168,85,247,0.28)}
-  .project .tag{
+  /* Painel da frente, parado e travado: borda verde neon + brilho contido */
+  .cyl-panel.is-front{
+    border-color:#39FF14;
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.35), 0 0 20px rgba(57,255,20,0.25);
+  }
+  .cyl-panel > *{position:relative;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .cyl-panel .tag{
     align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    background:rgba(255,255,255,0.09);border:1px solid rgba(168,85,247,0.35);padding:6px 9px;border-radius:999px;color:#E5E7EB;text-shadow:0 1px 4px rgba(0,0,0,0.92);
+    background:rgba(255,255,255,0.09);border:1px solid rgba(168,85,247,0.35);padding:6px 9px;border-radius:0;color:#E5E7EB;
   }
-  .project h3{margin:0;font-size:17px;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
-  .project p{margin:0;color:#E5E7EB;font-size:14px;flex:1;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
-  .project a{font-weight:700;font-size:14px;color:#C084FC;text-decoration:none;display:inline-flex;align-items:center;min-height:36px;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
-  .project a:hover{text-decoration:underline;color:#39FF14}
+  .cyl-panel h3{margin:0;font-size:17px;line-height:1.25;color:#FFFFFF}
+  .cyl-panel p{margin:0;color:#E5E7EB;font-size:13.5px;line-height:1.55;flex:1;overflow:hidden}
+  .illus-badge{
+    align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+    color:#39FF14;border:1px solid rgba(57,255,20,0.5);background:rgba(57,255,20,0.07);
+    padding:4px 8px;border-radius:0;
+  }
+  .repo-btn{
+    margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid rgba(168,85,247,0.6);background:rgba(168,85,247,0.08);
+    color:#E9D5FF;padding:10px 14px;min-height:44px;border-radius:0;
+    font-weight:700;font-size:14px;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,0.92);
+    transition:border-color .25s ease, color .25s ease, background .25s ease;
+  }
+  .repo-btn svg{width:17px;height:17px;fill:currentColor;flex-shrink:0}
+  .repo-btn:hover{border-color:#39FF14;color:#39FF14;background:rgba(57,255,20,0.06)}
+  /* Área da demonstração animada de cada projeto */
+  .demo{
+    height:172px;flex-shrink:0;position:relative;overflow:hidden;border-radius:0;
+    border:1px solid rgba(168,85,247,0.28);background:rgba(4,6,10,0.55);
+  }
+  .cyl-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:4px;flex-wrap:wrap}
+  .cyl-btn{
+    width:44px;height:44px;min-height:44px;border-radius:0;cursor:pointer;
+    background:rgba(12,10,18,0.45);border:1px solid rgba(168,85,247,0.55);color:#E9D5FF;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:border-color .25s ease, color .25s ease;
+  }
+  .cyl-btn svg{width:18px;height:18px}
+  .cyl-btn:hover{border-color:#39FF14;color:#39FF14}
+  .cyl-dots{display:flex;gap:7px;align-items:center}
+  .cyl-dot{
+    width:22px;height:8px;min-height:8px;padding:0;border-radius:0;cursor:pointer;
+    border:1px solid rgba(168,85,247,0.6);background:transparent;
+    transition:background .25s ease, border-color .25s ease;
+  }
+  .cyl-dot.on{background:#39FF14;border-color:#39FF14;box-shadow:0 0 10px rgba(57,255,20,0.45)}
+  .cyl-counter{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;color:#CBD5E1;min-width:56px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+
+  /* ---- Simulações das demos: rodam SÓ no painel da frente e parado
+     (classe .is-live). Fora dele, tudo fica no quadro 0 (estado base). ---- */
+  .sim{position:absolute;inset:0;font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.5;color:#DCE7F5;--dur:9s}
+  .sim-head{
+    display:flex;align-items:center;gap:8px;padding:7px 10px;
+    background:rgba(255,255,255,0.05);border-bottom:1px solid rgba(168,85,247,0.22);
+    font-size:11px;font-weight:600;color:#E5E7EB;white-space:nowrap;overflow:hidden;
+  }
+  .sim-head small{display:block;font-weight:500;color:#8FA3BC;font-size:10px}
+  .sim-avatar{width:22px;height:22px;flex-shrink:0;border-radius:50%;background:#2b5278;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .s-line{opacity:0}
+  .cyl-panel.is-live .s-line{animation:cylLine var(--dur) linear infinite;animation-delay:var(--d,0s)}
+  @keyframes cylLine{
+    0%{opacity:0;transform:translateY(5px)}
+    3%{opacity:1;transform:translateY(0)}
+    88%{opacity:1;transform:translateY(0)}
+    96%,100%{opacity:0;transform:translateY(0)}
+  }
+  .s-bar{display:block;height:5px;background:rgba(255,255,255,0.14);margin-top:6px;overflow:hidden}
+  .s-bar i{display:block;height:100%;width:0;background:#39FF14}
+  .cyl-panel.is-live .s-bar i{animation:cylBar var(--dur) linear infinite;animation-delay:var(--d,0s)}
+  @keyframes cylBar{0%{width:0}45%{width:100%}88%{width:100%}96%,100%{width:0}}
+  /* Chat do Telegram */
+  .sim-chat{background:#0E1621;display:flex;flex-direction:column}
+  .chat-flow{display:flex;flex-direction:column;gap:6px;padding:10px;overflow:hidden}
+  .msg{max-width:86%;padding:6px 9px;border-radius:8px;font-size:11.5px;line-height:1.45;word-break:break-word}
+  .msg.me{align-self:flex-end;background:#2B5278;color:#FFFFFF;border-bottom-right-radius:2px}
+  .msg.bot{align-self:flex-start;background:#182533;color:#DCE7F5;border-bottom-left-radius:2px}
+  .msg .file{display:flex;align-items:center;gap:7px;font-weight:600;color:#fff}
+  .msg .file i{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#39FF14;color:#06280a;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+  /* Terminal */
+  .sim-term{background:#0B0E11;display:flex;flex-direction:column;--dur:10.5s}
+  .sim-term .sim-head{background:rgba(255,255,255,0.04)}
+  .term-flow{padding:9px 11px;display:flex;flex-direction:column;gap:3px;overflow:hidden;color:#A7F3C9}
+  .term-flow .t-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .term-flow b{color:#39FF14;font-weight:700}
+  .term-flow .dim{color:#7D8FA6}
+  .s-blk{display:inline-block;width:7px;height:12px;background:#39FF14;vertical-align:-2px;margin-left:3px}
+  .cyl-panel.is-live .s-blk{animation:cylBlink 1s step-end infinite}
+  @keyframes cylBlink{0%,100%{opacity:1}50%{opacity:0}}
+  /* Mini-navegador (sites) */
+  .sim-web{background:#10121A;display:flex;flex-direction:column}
+  .web-head{gap:6px}
+  .wdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.25);flex-shrink:0}
+  .url{margin-left:4px;background:rgba(255,255,255,0.08);border:1px solid rgba(168,85,247,0.25);padding:2px 9px;font-size:10.5px;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sim-view{flex:1;overflow:hidden;position:relative}
+  .s-page{padding:12px;display:flex;flex-direction:column;gap:9px;will-change:transform}
+  .cyl-panel.is-live .s-page{animation:cylScroll 10s ease-in-out infinite}
+  @keyframes cylScroll{0%,10%{transform:translateY(0)}52%,66%{transform:translateY(-44%)}94%,100%{transform:translateY(0)}}
+  .pg-hero{border:1px solid rgba(200,255,0,0.25);background:rgba(200,255,0,0.05);padding:10px}
+  .pg-name{font-family:"Jost",sans-serif;font-weight:700;font-size:19px;letter-spacing:.06em;color:rgba(255,255,255,0.9)}
+  .pg-role{color:#C8FF00;font-size:10.5px;font-weight:600}
+  .pg-line{height:6px;background:rgba(255,255,255,0.22)}
+  .pg-line.w60{width:60%}.pg-line.w80{width:80%}.pg-line.w45{width:45%}
+  .pg-pills{display:flex;gap:5px;flex-wrap:wrap}
+  .pg-pills span{border:1px solid rgba(168,85,247,0.5);color:#E5E7EB;font-size:9.5px;padding:3px 7px}
+  .pg-pills span::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#39FF14;margin-right:5px;vertical-align:1px}
+  .pg-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .pg-card{border:1px solid rgba(168,85,247,0.5);background:rgba(12,10,18,0.5);padding:7px;display:flex;flex-direction:column;gap:5px}
+  .pg-sec{font-size:10px;font-weight:700;letter-spacing:.08em;color:#fff;text-transform:uppercase}
+  .pg-photo{height:44px;background:linear-gradient(135deg,#3A3F4A,#171A21 60%,#23262E)}
+  .pg-photo.tall{height:64px}
+  .pg-accent{height:6px;width:38%;background:#E8B34B}
+  /* Teste de digitação */
+  .sim-type{background:#10151D;display:flex;flex-direction:column}
+  .type-box{padding:14px 12px 6px;font-size:14px;line-height:1.7}
+  .type-words{position:relative;white-space:nowrap}
+  .type-words .base{color:#5F7086}
+  .type-words .typed{
+    position:absolute;left:0;top:0;color:#39FF14;width:0;overflow:hidden;white-space:nowrap;
+    border-right:2px solid #39FF14;
+  }
+  .cyl-panel.is-live .type-words .typed{animation:cylType var(--dur) steps(26) infinite}
+  @keyframes cylType{0%{width:0}58%{width:26ch}88%{width:26ch}96%,100%{width:0}}
+  .type-stats{padding:2px 12px;color:#A7F3C9}
+  /* Cookie clicker */
+  .sim-click{background:#14100C;display:flex;flex-direction:column}
+  .click-stage{display:flex;align-items:center;gap:14px;padding:12px 14px 4px}
+  .s-cookie{
+    width:64px;height:64px;flex-shrink:0;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #D99A4E, #A66A2C 55%, #7C4A1B);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,0.18), 0 4px 14px rgba(0,0,0,0.5);
+    position:relative;
+  }
+  .s-cookie::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:
+      radial-gradient(circle 4px at 30% 40%, #4A2C10 98%, transparent),
+      radial-gradient(circle 3px at 62% 28%, #4A2C10 98%, transparent),
+      radial-gradient(circle 4px at 55% 62%, #4A2C10 98%, transparent),
+      radial-gradient(circle 3px at 38% 72%, #4A2C10 98%, transparent),
+      radial-gradient(circle 3px at 72% 52%, #4A2C10 98%, transparent);}
+  .cyl-panel.is-live .s-cookie{animation:cylPulse var(--dur) linear infinite}
+  @keyframes cylPulse{0%,100%{transform:scale(1)}4%{transform:scale(0.9)}8%{transform:scale(1)}22%{transform:scale(0.9)}26%{transform:scale(1)}47%{transform:scale(0.9)}51%{transform:scale(1)}73%{transform:scale(0.9)}77%{transform:scale(1)}}
+  .click-count{position:relative;flex:1;height:20px;font-size:13px;font-weight:700;color:#FFE1B0}
+  .s-count{position:absolute;left:0;top:0;opacity:0;white-space:nowrap}
+  .cyl-panel.is-live .s-count{animation:cylCount var(--dur) linear infinite;animation-delay:var(--d,0s)}
+  @keyframes cylCount{0%{opacity:0}3%{opacity:1}21%{opacity:1}25%,100%{opacity:0}}
+  .click-log{padding:2px 14px;color:#D8C9A8;display:flex;flex-direction:column;gap:3px}
+  @media (max-width:767px){
+    .cyl-viewport{height:540px}
+    .cyl-panel{
+      width:min(264px,78vw);height:496px;
+      margin-left:calc(min(264px,78vw) * -0.5);margin-top:-248px;
+      padding:15px;
+    }
+    .demo{height:158px}
+    .cyl-dots{gap:5px}
+    .cyl-dot{width:16px}
+  }
 
   .contact{
     background:#0a0b06;color:#f5f7ef;border-radius:20px;padding:28px;
@@ -401,7 +575,6 @@
       linear-gradient(to right, rgba(5,6,4,.82), rgba(5,6,4,.45) 75%),
       linear-gradient(to top, #050604 0%, transparent 30%)}
     .about,.contact{grid-template-columns:1fr}
-    .projects{grid-template-columns:1fr}
     nav{display:none}
     .header-inner{justify-content:center}
   }
@@ -440,7 +613,7 @@
   html.pdx-boot .section-head,
   html.pdx-boot .panel,
   html.pdx-boot .skill,
-  html.pdx-boot .project,
+  html.pdx-boot .cyl-shell,
   html.pdx-boot .contact,
   html.pdx-boot footer .footer-inner{
     opacity:0;
@@ -601,31 +774,247 @@
     </div>
   </section>
 
-  <!-- PROJETOS -->
+  <!-- PROJETOS — cilindro 3D com física de roleta -->
   <section id="projetos" class="wrap">
     <div class="section-head">
       <h2>Projetos</h2>
-      <p>Alguns dos projetos que já construí — esta é só uma ideia inicial, dá pra expandir depois.</p>
+      <p>Meus projetos públicos no GitHub, numa roleta 3D: arraste para girar, use as setas ou a roda do mouse. Quando ela para, a demonstração do projeto da frente começa a rodar.</p>
     </div>
-    <div class="projects">
-      <article class="project">
-        <span class="tag">Python · Telegram</span>
-        <h3>Baixador de Vídeos do Telegram</h3>
-        <p>App que baixa vídeos de grupos do Telegram, com versão web e APK Android rodando o mesmo núcleo em Python (Telethon + FastAPI).</p>
-        <a href="https://github.com/JeremiasSantana" target="_blank" rel="noopener">Ver no GitHub →</a>
-      </article>
-      <article class="project">
-        <span class="tag">Site · Portfólio</span>
-        <h3>CodeByJota — Site Pessoal</h3>
-        <p>Meu site e portfólio, onde mostro meus projetos e serviços como desenvolvedor. É este site aqui, em sua primeira versão.</p>
-        <a href="https://github.com/JeremiasSantana/codebyjota-site" target="_blank" rel="noopener">Ver repositório →</a>
-      </article>
-      <article class="project">
-        <span class="tag">Web · HTML/CSS</span>
-        <h3>Portfólio — Lucas Bressane</h3>
-        <p>Site portfólio que construí para um cliente produtor audiovisual e fotógrafo, em HTML limpo, publicado no Netlify.</p>
-        <a href="https://github.com/JeremiasSantana" target="_blank" rel="noopener">Ver no GitHub →</a>
-      </article>
+    <div class="cyl-shell" id="cylShell">
+      <div class="cyl-viewport" id="cylViewport" tabindex="0" role="region" aria-label="Roleta 3D de projetos — arraste para girar, setas do teclado também funcionam">
+        <div class="cyl-drum" id="cylDrum">
+
+          <article class="cyl-panel">
+            <span class="tag">Python · Telethon · FastAPI</span>
+            <h3>Baixador de Vídeos do Telegram</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-chat">
+                <div class="sim-head"><span class="sim-avatar">G</span><span>Grupo do Telegram<small>bot do app ativo</small></span></div>
+                <div class="chat-flow">
+                  <div class="msg me s-line" style="--d:.2s">alguém baixa o vídeo da aula de hoje?</div>
+                  <div class="msg bot s-line" style="--d:1.5s">Baixando o vídeo do grupo…<span class="s-bar" style="--d:2.1s"><i></i></span></div>
+                  <div class="msg bot s-line" style="--d:4.8s"><span class="file"><i>↓</i>aula-de-hoje.mp4</span>Pronto! 48,2 MB — salvo na pasta do app.</div>
+                </div>
+              </div>
+            </div>
+            <p>App que baixa vídeos de grupos do Telegram, com versão web e APK Android rodando o mesmo núcleo em Python (Telethon + FastAPI). Você indica o grupo — normal ou com tópicos — e o app cuida do resto.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/download_videos_gurpo_telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Python · Bot de Telegram</span>
+            <h3>Jota Bot</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-chat">
+                <div class="sim-head"><span class="sim-avatar">J</span><span>Jota Bot<small>bot · online</small></span></div>
+                <div class="chat-flow">
+                  <div class="msg me s-line" style="--d:.2s">/ytvideo link-do-video</div>
+                  <div class="msg bot s-line" style="--d:1.5s">Recebido! Baixando agora…<span class="s-bar" style="--d:2.1s"><i></i></span></div>
+                  <div class="msg bot s-line" style="--d:4.8s"><span class="file"><i>▶</i>video.mp4</span>Aqui está o seu vídeo — 12,4 MB.</div>
+                </div>
+              </div>
+            </div>
+            <p>Bot do Telegram em Python que trabalha direto na conversa: você manda um comando como o /ytvideo com o link, e ele baixa e devolve o vídeo na própria conversa, sem abrir nenhum site.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/Bot_telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Site · HTML · CSS · JS</span>
+            <h3>CodeByJota — Site Pessoal</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-web">
+                <div class="sim-head web-head"><span class="wdot"></span><span class="wdot"></span><span class="wdot"></span><span class="url">codebyjota-site.vercel.app</span></div>
+                <div class="sim-view">
+                  <div class="s-page">
+                    <div class="pg-hero">
+                      <div class="pg-name">JEREMIAS</div>
+                      <div class="pg-role">Desenvolvedor Python — RPA e Automação</div>
+                    </div>
+                    <div class="pg-line w80"></div>
+                    <div class="pg-line w60"></div>
+                    <div class="pg-sec">Habilidades</div>
+                    <div class="pg-pills"><span>Python</span><span>RPA</span><span>FastAPI</span><span>Git &amp; GitHub</span></div>
+                    <div class="pg-sec">Projetos</div>
+                    <div class="pg-cards">
+                      <div class="pg-card"><div class="pg-line w80"></div><div class="pg-line w60"></div><div class="pg-line w45"></div></div>
+                      <div class="pg-card"><div class="pg-line w80"></div><div class="pg-line w60"></div><div class="pg-line w45"></div></div>
+                      <div class="pg-card"><div class="pg-line w80"></div><div class="pg-line w60"></div><div class="pg-line w45"></div></div>
+                    </div>
+                    <div class="pg-sec">Contato</div>
+                    <div class="pg-line w45"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p>Meu site e portfólio, onde mostro meus projetos e serviços como desenvolvedor — HTML, CSS e JavaScript puros, com partículas, vidro líquido e esta roleta 3D. É este site aqui.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/codebyjota-site" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Web · HTML/CSS</span>
+            <h3>Portfólio — Lucas Bressane</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-web">
+                <div class="sim-head web-head"><span class="wdot"></span><span class="wdot"></span><span class="wdot"></span><span class="url">Lucas Bressane — Portfólio</span></div>
+                <div class="sim-view">
+                  <div class="s-page">
+                    <div class="pg-photo tall"></div>
+                    <div class="pg-name" style="font-size:16px">LUCAS BRESSANE</div>
+                    <div class="pg-accent"></div>
+                    <div class="pg-line w60"></div>
+                    <div class="pg-sec">Trabalhos</div>
+                    <div class="pg-cards">
+                      <div class="pg-photo"></div>
+                      <div class="pg-photo"></div>
+                      <div class="pg-photo"></div>
+                    </div>
+                    <div class="pg-sec">Sobre</div>
+                    <div class="pg-line w80"></div>
+                    <div class="pg-line w60"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p>Site portfólio que construí para um cliente produtor audiovisual e fotógrafo, em HTML e CSS limpos, com paleta dark rock — trabalho voluntário que virou vitrine do trabalho dele.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/trabalho-voluntario" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Python · RPA</span>
+            <h3>Automatizador de Pagamentos Internacionais</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-term">
+                <div class="sim-head"><span>terminal — pagamentos.py</span></div>
+                <div class="term-flow">
+                  <div class="t-line s-line" style="--d:.1s"><b>$</b> python pagamentos.py</div>
+                  <div class="t-line s-line dim" style="--d:1.2s">&gt; login no portal… ok</div>
+                  <div class="t-line s-line dim" style="--d:2.6s">&gt; planilha lida: 24 pagamentos</div>
+                  <div class="t-line s-line dim" style="--d:4.2s">&gt; processando #001 → #024…</div>
+                  <div class="t-line s-line" style="--d:6.4s">&gt; câmbio aplicado e taxas conferidas</div>
+                  <div class="t-line s-line" style="--d:8.2s">&gt; concluído: 24 pagamentos enviados<span class="s-blk"></span></div>
+                </div>
+              </div>
+            </div>
+            <p>Robô em Python que automatiza o fluxo de pagamentos internacionais: lê a planilha, entra no portal, lança cada pagamento e confere os valores — sem ninguém repetir a rotina na mão.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/Automatizador_de_pagamentos_internacionais" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Python · Automação Web</span>
+            <h3>Monkey Type Bot</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-type">
+                <div class="sim-head"><span>monkeytype — teste de digitação</span></div>
+                <div class="type-box">
+                  <div class="type-words"><span class="base">o rápido rato roeu a roupa</span><span class="typed">o rápido rato roeu a roupa</span></div>
+                </div>
+                <div class="type-stats t-line s-line" style="--d:5.6s">WPM 94 · precisão 98% · sem erros</div>
+                <div class="type-stats t-line s-line" style="--d:7.4s;color:#7D8FA6">o bot lê a palavra na tela e digita sozinho</div>
+              </div>
+            </div>
+            <p>Bot em Python que faz o teste de digitação do Monkey Type sozinho: lê as palavras que aparecem na tela e digita tudo com velocidade e precisão constantes, do início ao fim do teste.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/monkey_type_bot" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Python · BotCity</span>
+            <h3>Click Cookie Bot</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-click">
+                <div class="sim-head"><span>Cookie Clicker — automação BotCity</span></div>
+                <div class="click-stage">
+                  <div class="s-cookie"></div>
+                  <div class="click-count">
+                    <span class="s-count" style="--d:0s">cookies: 0</span>
+                    <span class="s-count" style="--d:2.2s">cookies: 1.248</span>
+                    <span class="s-count" style="--d:4.4s">cookies: 5.930</span>
+                    <span class="s-count" style="--d:6.6s">cookies: 12.480</span>
+                  </div>
+                </div>
+                <div class="click-log">
+                  <div class="t-line s-line" style="--d:2.8s">&gt; comprando upgrade: Cursor ×10</div>
+                  <div class="t-line s-line" style="--d:5.4s">&gt; comprando upgrade: Grandma ×5</div>
+                </div>
+              </div>
+            </div>
+            <p>Bot feito com BotCity que joga Cookie Clicker sozinho: clica no cookie sem parar, junta os pontos e compra os upgrades automaticamente sempre que dá.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/click_cockier-bot_city" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Python · Biblioteca</span>
+            <h3>Pacote Senha-Hash</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-term">
+                <div class="sim-head"><span>terminal — senha_hash</span></div>
+                <div class="term-flow">
+                  <div class="t-line s-line" style="--d:.1s"><b>$</b> python -m senha_hash</div>
+                  <div class="t-line s-line dim" style="--d:1.4s">&gt; senha recebida: ••••••••</div>
+                  <div class="t-line s-line dim" style="--d:3s">&gt; gerando hash seguro (salt + custo 12)…</div>
+                  <div class="t-line s-line" style="--d:5s">&gt; $2b$12$9fKx…eXa7Qp</div>
+                  <div class="t-line s-line" style="--d:6.8s">&gt; verificação da senha: OK<span class="s-blk"></span></div>
+                </div>
+              </div>
+            </div>
+            <p>Biblioteca Python para trabalhar com senhas do jeito certo: gera hashes seguros com salt e verifica senhas contra o hash salvo, pronta para importar em qualquer projeto.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/pacote_senha-hash" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Automação · E-mail</span>
+            <h3>Automatizador de E-mail</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-term">
+                <div class="sim-head"><span>terminal — automatizador_email</span></div>
+                <div class="term-flow">
+                  <div class="t-line s-line" style="--d:.1s"><b>$</b> python automatizador_email.py</div>
+                  <div class="t-line s-line dim" style="--d:1.4s">&gt; lista de contatos carregada: 38</div>
+                  <div class="t-line s-line dim" style="--d:3s">&gt; enviando 1/38… 19/38… 38/38</div>
+                  <div class="t-line s-line" style="--d:5.4s">&gt; concluído: 38 enviados, 0 erros<span class="s-blk"></span></div>
+                </div>
+              </div>
+            </div>
+            <p>Automatizador de e-mails simples: monta a mensagem uma vez e dispara para a lista inteira de contatos de forma automática, sem copiar e colar um por um.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/AUTOMATIZADOR-DE-EMAIL" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+          <article class="cyl-panel">
+            <span class="tag">Python · API de Clima</span>
+            <h3>Procurador de Clima</h3>
+            <span class="illus-badge">Demonstração Ilustrativa</span>
+            <div class="demo" aria-hidden="true">
+              <div class="sim sim-term">
+                <div class="sim-head"><span>terminal — clima.py</span></div>
+                <div class="term-flow">
+                  <div class="t-line s-line" style="--d:.1s"><b>$</b> python clima.py "Cosmópolis"</div>
+                  <div class="t-line s-line dim" style="--d:1.4s">&gt; consultando a API de clima…</div>
+                  <div class="t-line s-line" style="--d:3.2s">&gt; Cosmópolis — SP: 27°C, céu limpo</div>
+                  <div class="t-line s-line dim" style="--d:5s">&gt; umidade 41% · vento 12 km/h</div>
+                  <div class="t-line s-line" style="--d:6.6s">&gt; previsão de amanhã: 29°C, sol<span class="s-blk"></span></div>
+                </div>
+              </div>
+            </div>
+            <p>Ferramenta em Python que consulta o clima de qualquer cidade por API e mostra temperatura, condições e previsão direto no terminal.</p>
+            <a class="repo-btn" href="https://github.com/JeremiasSantana/Procurador-de-clima" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Ver Repositório</a>
+          </article>
+
+        </div>
+      </div>
+      <div class="cyl-controls">
+        <button class="cyl-btn" id="cylPrev" type="button" aria-label="Projeto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <div class="cyl-dots" id="cylDots" role="group" aria-label="Escolher projeto"></div>
+        <span class="cyl-counter" id="cylCounter">01 / 10</span>
+        <button class="cyl-btn" id="cylNext" type="button" aria-label="Próximo projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
     </div>
   </section>
 
@@ -1319,7 +1708,7 @@
     '.section-head',
     '.panel',
     '.skill',
-    '.project',
+    '.cyl-shell',
     '.contact',
     'footer .footer-inner'
   ];
@@ -1346,7 +1735,7 @@
   function paletteFor(el){
     if(el.tagName === 'HEADER') return ['226,232,240', '168,85,247', '192,132,252'];
     if(el.classList.contains('panel')) return ['168,85,247', '57,255,20', '233,213,255'];
-    if(el.classList.contains('project')) return ['168,85,247', '192,132,252', '57,255,20'];
+    if(el.classList.contains('cyl-shell')) return ['168,85,247', '192,132,252', '57,255,20'];
     if(el.classList.contains('skill')) return ['57,255,20', '226,232,240'];
     if(el.classList.contains('contact')) return ['200,255,0', '244,246,238'];
     if(el.closest && el.closest('.hero')) return ['244,246,238', '200,255,0'];
@@ -1625,6 +2014,287 @@
   });
   window.addEventListener('scroll', function(){ if(activeEl && !pinnedEl) hide(); }, {passive:true});
   window.addEventListener('resize', function(){ hide(); });
+})();
+</script>
+
+<script>
+/* ============ PROJETOS — CILINDRO 3D COM FÍSICA DE ROLETA ============
+   Tambor cilíndrico de verdade: cada painel nasce em
+   rotateY(i * step) translateZ(raio) dentro de um palco com
+   perspective:1200px e preserve-3d. O raio é calculado da largura do
+   painel pra deixar só ~10px de folga entre um painel e o próximo.
+   Física própria em requestAnimationFrame (nada de transição linear):
+   - arrasto com torque: o ângulo segue o ponteiro com resistência
+     (graus por pixel proporcionais à largura do painel);
+   - ao soltar, a inércia continua girando e desacelera por atrito;
+   - no fim, uma mola amortecida (spring-damper) puxa o tambor e trava
+     magneticamente no slot mais próximo, com assentamento pesado.
+   Fade progressivo por quadro: opacidade = cos(ângulo relativo)^1.8;
+   além de ±85° o painel some e perde pointer-events, pra nunca virar
+   um fantasma atrás do painel da frente.
+   Demonstrações: só o painel da frente E parado ganha .is-live (as
+   animações CSS da demo dele rodam do quadro 0); qualquer giro remove
+   a classe na hora e todas as demos voltam ao quadro 0.
+   IntersectionObserver pausa o loop e as demos fora da tela. */
+(function(){
+  var viewport = document.getElementById('cylViewport');
+  var drum = document.getElementById('cylDrum');
+  if(!viewport || !drum) return;
+  var panels = Array.prototype.slice.call(drum.querySelectorAll('.cyl-panel'));
+  var N = panels.length;
+  if(!N) return;
+  var STEP = 360 / N;
+  var prevBtn = document.getElementById('cylPrev');
+  var nextBtn = document.getElementById('cylNext');
+  var dotsWrap = document.getElementById('cylDots');
+  var counter = document.getElementById('cylCounter');
+
+  /* ---------- geometria do cilindro ---------- */
+  var degPerPx = 0.1;
+  var radius = 500;
+  function measure(){
+    var w = panels[0].offsetWidth || 320;
+    var gap = 10; // folga de ~10px ao longo do arco entre painéis vizinhos
+    radius = ((w + gap) / 2) / Math.tan((STEP / 2) * Math.PI / 180);
+    degPerPx = (STEP / w) * 0.9; // torque: arrastar ~1 largura ≈ 1 slot
+    for(var i = 0; i < N; i++){
+      panels[i].style.transform =
+        'rotateY(' + (i * STEP) + 'deg) translateZ(' + radius.toFixed(1) + 'px)';
+    }
+  }
+
+  /* ---------- estado da física ---------- */
+  var angle = 0;          // rotação atual do tambor (graus)
+  var vel = 0;            // velocidade angular (graus por quadro de 60fps)
+  var mode = 'snap';      // 'drag' | 'fling' | 'snap'
+  var target = 0;         // ângulo do slot travado
+  var settled = false;
+  var activeIndex = 0;
+  var inView = false;
+  var raf = 0, lastNow = 0;
+
+  function norm180(a){ return ((a + 180) % 360 + 360) % 360 - 180; }
+  function frontIndex(){
+    var k = Math.round(-angle / STEP);
+    return ((k % N) + N) % N;
+  }
+  function pad(n){ return ('0' + n).slice(-2); }
+  function updateUi(){
+    for(var i = 0; i < N; i++){
+      if(dots[i]) dots[i].classList.toggle('on', i === activeIndex);
+    }
+    if(counter) counter.textContent = pad(activeIndex + 1) + ' / ' + pad(N);
+  }
+
+  /* ---------- demonstrações: play só no painel da frente e parado ---------- */
+  function stopLive(){
+    for(var i = 0; i < N; i++) panels[i].classList.remove('is-live');
+  }
+  function unsettle(){
+    if(!settled) return;
+    settled = false;
+    stopLive();
+    for(var i = 0; i < N; i++) panels[i].classList.remove('is-front');
+  }
+  function onSettle(){
+    settled = true;
+    activeIndex = frontIndex();
+    stopLive();
+    var p = panels[activeIndex];
+    p.classList.add('is-front');
+    if(inView) p.classList.add('is-live');
+    updateUi();
+  }
+
+  /* ---------- renderização por quadro: rotação + fade por ângulo ---------- */
+  function render(){
+    /* O tambor inteiro recua -radius em Z: assim o painel da frente
+       pousa exatamente no plano z=0 (tamanho real, sem a ampliação da
+       perspectiva) e os laterais/traseiros afundam e encolhem. */
+    drum.style.transform = 'translateZ(' + (-radius).toFixed(1) + 'px) rotateY(' + angle.toFixed(3) + 'deg)';
+    for(var i = 0; i < N; i++){
+      var rel = norm180(i * STEP + angle);
+      var c = Math.cos(rel * Math.PI / 180);
+      var op = Math.pow(Math.max(0, c), 1.8);
+      var p = panels[i];
+      p.style.opacity = op.toFixed(3);
+      var reachable = Math.abs(rel) < 85 && op > 0.03;
+      p.style.pointerEvents = reachable ? 'auto' : 'none';
+      /* Painel totalmente desvanecido sai de cena de vez (visibility):
+         some da navegação por toque/teclado e da árvore de acessibilidade
+         até girar de volta pro campo de visão — sem fantasma atrás do
+         painel da frente. */
+      var gone = op <= 0.01;
+      var vis = gone ? 'hidden' : 'visible';
+      if(p.style.visibility !== vis){
+        p.style.visibility = vis;
+        if(gone) p.setAttribute('aria-hidden', 'true');
+        else p.removeAttribute('aria-hidden');
+      }
+    }
+  }
+
+  /* ---------- loop de física (mola amortecida + inércia) ---------- */
+  function frame(now){
+    raf = 0;
+    if(!inView) return;
+    var dt = lastNow ? Math.min((now - lastNow) / 16.667, 2) : 1;
+    lastNow = now;
+    if(mode === 'fling'){
+      angle += vel * dt;
+      vel *= Math.pow(0.955, dt); // atrito mecânico da roleta
+      if(Math.abs(vel) < 0.04){
+        mode = 'snap';
+        target = -Math.round(-angle / STEP) * STEP;
+      }
+    }
+    if(mode === 'snap'){
+      var diff = target - angle;
+      vel += diff * 0.045 * dt;          // mola puxando pro slot
+      vel *= Math.pow(0.80, dt);         // amortecedor: assentamento pesado
+      angle += vel * dt;
+      if(Math.abs(diff) < 0.03 && Math.abs(vel) < 0.03){
+        angle = target; vel = 0;
+        if(!settled) onSettle();
+      }
+    }
+    render();
+    raf = requestAnimationFrame(frame);
+  }
+  function ensureLoop(){
+    if(!raf && inView){ lastNow = 0; raf = requestAnimationFrame(frame); }
+  }
+
+  /* ---------- navegação: botões, pontos e teclado ---------- */
+  var dots = [];
+  if(dotsWrap){
+    for(var d = 0; d < N; d++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cyl-dot';
+      b.setAttribute('aria-label', 'Ir para o projeto ' + (d + 1) + ' de ' + N);
+      (function(idx){
+        b.addEventListener('click', function(){ goToIndex(idx); });
+      })(d);
+      dotsWrap.appendChild(b);
+      dots.push(b);
+    }
+  }
+  function stepBy(dir){
+    unsettle();
+    var k = Math.round(-angle / STEP);
+    target = -(k + dir) * STEP;
+    vel = 0; mode = 'snap';
+    ensureLoop();
+  }
+  function goToIndex(idx){
+    unsettle();
+    var k = Math.round(-angle / STEP);
+    var kk = idx + N * Math.round((k - idx) / N); // slot equivalente mais perto
+    target = -kk * STEP;
+    vel = 0; mode = 'snap';
+    ensureLoop();
+  }
+  if(prevBtn) prevBtn.addEventListener('click', function(){ stepBy(-1); });
+  if(nextBtn) nextBtn.addEventListener('click', function(){ stepBy(1); });
+  viewport.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight'){ e.preventDefault(); stepBy(1); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); stepBy(-1); }
+  });
+
+  /* ---------- arrasto com torque (mouse e toque) ---------- */
+  var dragging = false, captured = false;
+  var startX = 0, startAngle = 0, lastMoveT = 0, dragDist = 0, suppressClick = false;
+  viewport.addEventListener('pointerdown', function(e){
+    dragging = true; captured = false;
+    dragDist = 0;
+    startX = e.clientX; startAngle = angle;
+    lastMoveT = performance.now();
+    vel = 0; mode = 'drag';
+    unsettle(); // começou a girar: a demo da frente pausa na hora
+  });
+  window.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var dx = e.clientX - startX;
+    dragDist = Math.max(dragDist, Math.abs(dx));
+    if(dragDist > 4 && !captured){
+      captured = true;
+      try{ viewport.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    if(dragDist > 6) e.preventDefault();
+    var now = performance.now();
+    var newAngle = startAngle + dx * degPerPx;
+    var dtF = Math.max((now - lastMoveT) / 16.667, 0.2);
+    vel = (newAngle - angle) / dtF; // velocidade de saída pro arremesso
+    angle = newAngle;
+    lastMoveT = now;
+    render();
+  }, {passive:false});
+  function endDrag(){
+    if(!dragging) return;
+    dragging = false; captured = false;
+    if(dragDist > 6) suppressClick = true; // arrastou: o clique não vale
+    if(Math.abs(vel) > 0.3){
+      mode = 'fling';
+    } else {
+      mode = 'snap';
+      target = -Math.round(-angle / STEP) * STEP;
+    }
+    ensureLoop();
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  /* Separação arrasto x clique: acima de 6px de arrasto, nenhum link
+     dentro do palco recebe o clique que fecha o gesto. */
+  viewport.addEventListener('click', function(e){
+    if(suppressClick){
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick = false;
+    }
+  }, true);
+
+  /* ---------- roda do mouse: um slot por gesto, sem travar a rolagem ---------- */
+  var wheelAcc = 0, wheelLast = 0, wheelLockUntil = 0;
+  viewport.addEventListener('wheel', function(e){
+    var now = performance.now();
+    if(now - wheelLast > 220) wheelAcc = 0;
+    wheelLast = now;
+    if(now < wheelLockUntil) return;
+    wheelAcc += e.deltaY;
+    if(Math.abs(wheelAcc) > 48){
+      stepBy(wheelAcc > 0 ? 1 : -1);
+      wheelAcc = 0;
+      wheelLockUntil = now + 550;
+    }
+  }, {passive:true});
+
+  /* ---------- visibilidade: pausa loop e demos fora da tela ---------- */
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      inView = entries[0].isIntersecting;
+      if(inView){
+        ensureLoop();
+        if(settled) panels[activeIndex].classList.add('is-live');
+      } else {
+        if(raf){ cancelAnimationFrame(raf); raf = 0; }
+        stopLive();
+      }
+    }, {threshold: 0.12});
+    io.observe(viewport);
+  } else {
+    inView = true;
+    ensureLoop();
+  }
+
+  window.addEventListener('resize', function(){
+    measure();
+    render();
+  });
+
+  measure();
+  render();
+  updateUi();
 })();
 </script>
 
