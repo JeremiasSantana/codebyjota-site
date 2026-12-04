@@ -313,7 +313,41 @@
     padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;
     display:inline-flex;align-items:center;gap:8px;min-height:44px;text-shadow:0 1px 4px rgba(0,0,0,.9);
   }
-  .skill::before{content:"";width:8px;height:8px;border-radius:50%;background:#39FF14;box-shadow:0 0 8px rgba(57,255,20,.8)}
+  .skill::before{content:"";width:8px;height:8px;border-radius:50%;background:#39FF14;box-shadow:0 0 8px rgba(57,255,20,.8);flex-shrink:0}
+  .skill{cursor:pointer;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease,transform .2s ease,color .2s ease}
+  .skill:hover,.skill:focus-visible,.skill.is-active{
+    border-color:#C084FC;color:#FFFFFF;background:rgba(46,16,74,0.78);
+    box-shadow:0 0 18px rgba(168,85,247,0.35),inset 0 1px 1px rgba(233,213,255,0.28);
+    transform:translateY(-2px);outline:none;
+  }
+  /* Cartão flutuante da habilidade: aparece ao passar o mouse (ou tocar /
+     focar pelo teclado) sobre cada pill. É um único elemento reposicionado
+     via JS (position:fixed) e travado dentro da viewport, então nunca
+     estoura a tela no celular nem corta nas bordas no desktop. */
+  .skill-tip{
+    position:fixed;left:0;top:0;z-index:120;width:min(330px,calc(100vw - 24px));
+    background:rgba(12,10,18,0.97);
+    -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+    border:1px solid rgba(168,85,247,0.65);border-radius:14px;
+    padding:16px 16px 14px;color:#FFFFFF;
+    box-shadow:inset 0 1px 1px rgba(233,213,255,0.32),0 18px 38px rgba(0,0,0,0.72),0 0 22px rgba(168,85,247,0.22);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(6px) scale(.98);transform-origin:bottom center;
+    transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+  }
+  .skill-tip.visible{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+  .skill-tip::after{
+    content:"";position:absolute;left:var(--arrow-x,50%);bottom:-6px;width:11px;height:11px;
+    background:rgba(12,10,18,0.97);border-right:1px solid rgba(168,85,247,0.65);border-bottom:1px solid rgba(168,85,247,0.65);
+    transform:translateX(-50%) rotate(45deg);
+  }
+  .skill-tip.below::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+  .skill-tip-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .skill-tip-head i{width:8px;height:8px;border-radius:50%;background:#39FF14;box-shadow:0 0 8px rgba(57,255,20,.8);flex-shrink:0}
+  .skill-tip-head h4{margin:0;font-size:16px;line-height:1.2;letter-spacing:-.01em;color:#FFFFFF}
+  .skill-tip p{margin:0;font-size:13.5px;line-height:1.55;color:#E5E7EB}
+  .skill-tip-label{display:block;margin:11px 0 3px;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#39FF14}
+  .skill-tip p.skill-tip-tools{color:#FFFFFF;font-weight:600;font-size:13px}
 
   .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .project{
@@ -551,17 +585,25 @@
   <section id="habilidades" class="wrap">
     <div class="section-head">
       <h2>Habilidades</h2>
-      <p>As ferramentas e tecnologias que uso no dia a dia.</p>
+      <p>As ferramentas e tecnologias que uso no dia a dia. Passe o mouse sobre cada uma — ou toque nela — para ver o que é, o que eu sei fazer com ela e as ferramentas que uso.</p>
     </div>
     <div class="skills" role="list">
-      <span class="skill" role="listitem">Python</span>
-      <span class="skill" role="listitem">RPA</span>
-      <span class="skill" role="listitem">Automação de Processos</span>
-      <span class="skill" role="listitem">Automação de Testes</span>
-      <span class="skill" role="listitem">FastAPI</span>
-      <span class="skill" role="listitem">Git &amp; GitHub</span>
-      <span class="skill" role="listitem">HTML &amp; CSS</span>
-      <span class="skill" role="listitem">Excel</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="python" aria-describedby="skillTip">Python</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="rpa" aria-describedby="skillTip">RPA</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="processos" aria-describedby="skillTip">Automação de Processos</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="testes" aria-describedby="skillTip">Automação de Testes</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="fastapi" aria-describedby="skillTip">FastAPI</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="git" aria-describedby="skillTip">Git &amp; GitHub</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="htmlcss" aria-describedby="skillTip">HTML &amp; CSS</span>
+      <span class="skill" role="listitem" tabindex="0" data-skill="excel" aria-describedby="skillTip">Excel</span>
+    </div>
+    <div class="skill-tip" id="skillTip" role="tooltip" aria-hidden="true">
+      <div class="skill-tip-head"><i aria-hidden="true"></i><h4 id="skillTipTitle"></h4></div>
+      <p id="skillTipWhat"></p>
+      <span class="skill-tip-label">O que eu sei fazer</span>
+      <p id="skillTipDo"></p>
+      <span class="skill-tip-label">Ferramentas que uso</span>
+      <p class="skill-tip-tools" id="skillTipTools"></p>
     </div>
   </section>
 
@@ -1472,6 +1514,145 @@
     if(document.hidden){ if(raf) cancelAnimationFrame(raf); raf = 0; }
     else if(!raf && canvas.parentNode){ raf = requestAnimationFrame(frame); }
   });
+})();
+</script>
+
+<script>
+/* ============ HABILIDADES — cartão-resumo ao passar o mouse ============
+   Um único cartão flutuante (#skillTip) é reutilizado por todas as pills:
+   ao passar o mouse, tocar ou focar pelo teclado numa habilidade, ele
+   mostra o que ela é, o que o Jeremias sabe fazer com ela e as ferramentas
+   que usa. A posição é calculada em JS e travada dentro da viewport:
+   abre acima da pill (ou abaixo, se não couber) e nunca estoura a tela. */
+(function(){
+  var tip = document.getElementById('skillTip');
+  var titleEl = document.getElementById('skillTipTitle');
+  var whatEl = document.getElementById('skillTipWhat');
+  var doEl = document.getElementById('skillTipDo');
+  var toolsEl = document.getElementById('skillTipTools');
+  if(!tip || !titleEl || !whatEl || !doEl || !toolsEl) return;
+
+  var DATA = {
+    python: {
+      title: 'Python',
+      what: 'Minha linguagem principal: simples de ler, poderosa e presente em quase tudo que eu construo — de scripts rápidos a sistemas completos.',
+      faz: 'Criar scripts e robôs que executam tarefas sozinhos, coletar e tratar dados, ler e gerar arquivos e planilhas, integrar sistemas por API e montar o núcleo de apps e backends — como o baixador de vídeos do Telegram.',
+      tools: 'VS Code · Telethon · Playwright · Selenium · FastAPI'
+    },
+    rpa: {
+      title: 'RPA',
+      what: 'Automação robótica de processos: robôs de software que imitam as ações de uma pessoa no computador — clicar, digitar, copiar e colar — só que sem parar e sem errar por cansaço.',
+      faz: 'Automatizar rotinas repetitivas em sites e sistemas: fazer login, preencher formulários, extrair dados de telas, baixar e organizar arquivos e executar fluxos completos de ponta a ponta.',
+      tools: 'BotCity · UiPath · Python com Playwright e Selenium'
+    },
+    processos: {
+      title: 'Automação de Processos',
+      what: 'É transformar uma tarefa manual e repetitiva do dia a dia em um fluxo automático que roda sozinho, do início ao fim.',
+      faz: 'Mapear o processo como ele é feito hoje, encontrar os passos repetitivos e os gargalos, desenhar o fluxo automatizado, construir o robô ou script, tratar erros e exceções e entregar a rotina rodando sem intervenção manual.',
+      tools: 'Python · RPA (BotCity e UiPath) · APIs e webhooks · Excel · SQL'
+    },
+    testes: {
+      title: 'Automação de Testes',
+      what: 'Testes executados por código, não pela mão: o robô abre o site ou sistema, usa como um usuário de verdade e confere se tudo funciona.',
+      faz: 'Criar testes que navegam, clicam, preenchem formulários e validam resultados, repetir a mesma checagem quantas vezes for preciso e encontrar erros antes que eles cheguem a quem usa o sistema.',
+      tools: 'Playwright · Selenium · Pytest · Python'
+    },
+    fastapi: {
+      title: 'FastAPI',
+      what: 'Framework de Python rápido e moderno para criar APIs e o backend de aplicações web — é ele que conecta a tela do usuário ao núcleo em Python.',
+      faz: 'Criar rotas e endpoints, receber e responder dados em JSON, ligar o front-end às minhas automações e servir aplicações web. É o backend do meu app de download de vídeos do Telegram, inclusive dentro do APK Android.',
+      tools: 'FastAPI · Uvicorn · Pydantic · Python'
+    },
+    git: {
+      title: 'Git & GitHub',
+      what: 'O Git registra cada versão do código no meu computador; o GitHub guarda esse histórico online, onde meus projetos ficam salvos e publicados.',
+      faz: 'Versionar projetos com commits e branches, subir e organizar repositórios, voltar a uma versão anterior quando algo quebra e publicar meu código — todos os meus projetos estão no GitHub.',
+      tools: 'Git no terminal · GitHub · GitHub Actions (build do APK) · VS Code'
+    },
+    htmlcss: {
+      title: 'HTML & CSS',
+      what: 'A dupla que constrói as páginas da web: o HTML monta a estrutura e o conteúdo, e o CSS dá o visual — layout, cores, fontes e responsividade.',
+      faz: 'Montar sites e portfólios completos do zero, como este site aqui e o portfólio do cliente Lucas Bressane, já preparados para funcionar bem no celular e no computador.',
+      tools: 'HTML5 · CSS3 · VS Code · Vercel e Netlify para publicar'
+    },
+    excel: {
+      title: 'Excel',
+      what: 'A planilha mais usada nas empresas — e uma das maiores fontes de trabalho manual repetitivo, por isso aparece tanto nas automações.',
+      faz: 'Organizar e tratar dados em tabelas, trabalhar com fórmulas e, principalmente, automatizar planilhas com Python: ler, preencher, consolidar e gerar relatórios sem abrir arquivo por arquivo na mão.',
+      tools: 'Microsoft Excel · Python com openpyxl e pandas'
+    }
+  };
+
+  var activeEl = null;
+  var pinnedEl = null;
+
+  function place(el){
+    var rect = el.getBoundingClientRect();
+    var tipW = tip.offsetWidth;
+    var tipH = tip.offsetHeight;
+    var margin = 12;
+    var centerX = rect.left + rect.width / 2;
+    var left = centerX - tipW / 2;
+    if(left < margin) left = margin;
+    if(left > window.innerWidth - tipW - margin) left = window.innerWidth - tipW - margin;
+    var topAbove = rect.top - tipH - 12;
+    var below = topAbove < margin;
+    var top = below ? rect.bottom + 12 : topAbove;
+    if(top + tipH > window.innerHeight - margin) top = window.innerHeight - tipH - margin;
+    if(top < margin) top = margin;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.classList.toggle('below', below);
+    var arrowX = centerX - left;
+    if(arrowX < 20) arrowX = 20;
+    if(arrowX > tipW - 20) arrowX = tipW - 20;
+    tip.style.setProperty('--arrow-x', arrowX + 'px');
+  }
+
+  function show(el){
+    var data = DATA[el.getAttribute('data-skill')];
+    if(!data) return;
+    if(activeEl && activeEl !== el) activeEl.classList.remove('is-active');
+    activeEl = el;
+    el.classList.add('is-active');
+    titleEl.textContent = data.title;
+    whatEl.textContent = data.what;
+    doEl.textContent = data.faz;
+    toolsEl.textContent = data.tools;
+    tip.setAttribute('aria-hidden', 'false');
+    tip.classList.add('visible');
+    place(el);
+    requestAnimationFrame(function(){ if(activeEl === el) place(el); });
+  }
+
+  function hide(){
+    if(activeEl) activeEl.classList.remove('is-active');
+    activeEl = null;
+    pinnedEl = null;
+    tip.classList.remove('visible');
+    tip.setAttribute('aria-hidden', 'true');
+  }
+
+  var skills = document.querySelectorAll('.skill[data-skill]');
+  Array.prototype.forEach.call(skills, function(el){
+    el.addEventListener('mouseenter', function(){ show(el); });
+    el.addEventListener('mouseleave', function(){ if(pinnedEl !== el) hide(); });
+    el.addEventListener('focus', function(){ show(el); });
+    el.addEventListener('blur', function(){ if(pinnedEl !== el) hide(); });
+    el.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(pinnedEl === el){ hide(); }
+      else { pinnedEl = el; show(el); }
+    });
+  });
+  document.addEventListener('click', function(e){
+    if(pinnedEl && !tip.contains(e.target)) hide();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') hide();
+  });
+  window.addEventListener('scroll', function(){ if(activeEl && !pinnedEl) hide(); }, {passive:true});
+  window.addEventListener('resize', function(){ hide(); });
 })();
 </script>
 
