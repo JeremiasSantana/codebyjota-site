@@ -544,22 +544,199 @@
     .cyl-dot{width:16px}
   }
 
+  /* ==== Contato: texto à esquerda, gaveteiro 3D de vidro à direita.
+     A seção #contato continua com background:transparent — o marquee
+     de fundo (z-index:0) aparece atrás e através das gavetas. ==== */
   .contact{
-    background:#0a0b06;color:#f5f7ef;border-radius:20px;padding:28px;
-    display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;
+    display:grid;grid-template-columns:1fr 1.05fr;gap:30px;align-items:start;
   }
-  .contact h2{margin:0;font-size:28px;letter-spacing:-.03em;line-height:1.1}
+  /* Contato descido: respiro maior entre Projetos e esta seção */
+  #contato{padding-top:72px}
+  .contact h2{margin:0;font-size:28px;letter-spacing:-.03em;line-height:1.1;color:#FFFFFF;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
   .contact h2 em{font-style:normal;color:var(--neon)}
-  .contact p{margin:8px 0 0;opacity:.75;max-width:48ch}
-  .contact-links{display:grid;gap:10px}
-  .contact-links a{
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
-    text-decoration:none;font-weight:700;font-size:15px;
-    border:1px solid rgba(255,255,255,.22);
-    padding:12px 14px;border-radius:12px;min-height:48px;
+  .contact p{margin:8px 0 0;color:#E5E7EB;max-width:48ch;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+
+  /* ---- Gaveteiro 3D: armário em perspective:1100px com gavetas de
+     vidro líquido empilhadas (gap apertado de 7px, cantos retos, igual
+     à linguagem geométrica do cilindro de Projetos). Cada gaveta é um
+     sólido 3D de verdade (preserve-3d): frente de vidro defumado
+     violeta, lábio superior de profundidade e planos laterais. No
+     hover/foco ela desliza pra fora (translateZ(38px)) com a curva de
+     mola pesada e revela o brilho neon dentro do slot escuro atrás. */
+  .cabinet{
+    perspective:1100px;-webkit-perspective:1100px;
+    border:1px solid rgba(168,85,247,0.5);border-radius:0;
+    background:rgba(8,6,14,0.38);
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.14), inset 0 0 34px rgba(0,0,0,0.55);
+    padding:16px;
+    /* Topo do rack alinhado com o topo do texto "Vamos conversar" */
+    margin-top:0;
   }
-  .contact-links a:hover{border-color:var(--neon);color:var(--neon)}
-  .contact-links a span{opacity:.7;font-weight:600;font-size:13px}
+  /* Placa superior do rack: identificação da unidade + estado geral */
+  .rack-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-bottom:1px solid rgba(168,85,247,0.32);
+    padding:1px 2px 11px;margin-bottom:13px;
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.14em;
+    color:#C4B5FD;
+  }
+  .rack-id{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .rack-state{color:#39FF14;opacity:.85;white-space:nowrap}
+  .cabinet-stack{
+    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+    transform:rotateX(6deg) rotateY(-4deg);
+    display:flex;flex-direction:column;gap:7px;
+  }
+  .dwrap{position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+  /* Slot encaixado no armário: fica pra trás quando a gaveta sai */
+  .dslot{
+    position:absolute;inset:0;border-radius:0;pointer-events:none;
+    background:rgba(0,0,0,0.6);
+    border:1px solid rgba(168,85,247,0.20);
+    box-shadow:inset 0 4px 18px rgba(0,0,0,0.9);
+    transition:box-shadow .35s ease, border-color .35s ease;
+  }
+  .dwrap:hover .dslot,.dwrap:focus-within .dslot{
+    border-color:rgba(57,255,20,0.35);
+    box-shadow:inset 0 4px 18px rgba(0,0,0,0.9), inset 0 0 26px rgba(168,85,247,0.38), inset 0 0 10px rgba(57,255,20,0.16);
+  }
+  .drawer{
+    position:relative;display:block;width:100%;text-align:left;
+    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+    transform:translateZ(0);
+    transition:transform .35s cubic-bezier(0.22,1,0.36,1);
+    text-decoration:none;cursor:pointer;
+    background:none;border:none;padding:0;margin:0;font:inherit;color:#fff;
+  }
+  .dwrap:hover .drawer,.dwrap:focus-within .drawer{transform:translateZ(38px) translateY(-2px)}
+  .drawer:focus-visible{outline:2px solid #39FF14;outline-offset:3px}
+  /* Faces de profundidade: lábio superior + laterais, recuando em -Z */
+  .dface{position:absolute;border:1px solid rgba(168,85,247,0.40);border-radius:0;pointer-events:none}
+  .dtop{
+    left:0;right:0;top:0;height:30px;border-bottom:none;
+    transform-origin:50% 0;transform:rotateX(-90deg);
+    background:linear-gradient(to top, rgba(40,27,62,0.66), rgba(15,11,25,0.66));
+  }
+  .dside-l{
+    top:0;bottom:0;left:0;width:30px;border-right:none;
+    transform-origin:0 50%;transform:rotateY(90deg);
+    background:rgba(13,9,23,0.64);
+  }
+  .dside-r{
+    top:0;bottom:0;right:0;width:30px;border-left:none;
+    transform-origin:100% 50%;transform:rotateY(-90deg);
+    background:rgba(21,15,36,0.64);
+  }
+  /* Frente da gaveta: vidro líquido defumado violeta */
+  .dfront{
+    position:relative;display:flex;align-items:center;gap:13px;overflow:hidden;
+    min-height:74px;padding:13px 16px;border-radius:0;
+    background:rgba(12,10,18,0.48);
+    -webkit-backdrop-filter:blur(12px) saturate(155%);
+    backdrop-filter:blur(12px) saturate(155%);
+    border:1px solid rgba(168,85,247,0.55);
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.35);
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  /* Varredura de luz discreta cruzando o vidro quando a gaveta sai */
+  .dfront::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg, transparent 32%, rgba(233,213,255,0.10) 48%, rgba(57,255,20,0.07) 53%, transparent 70%);
+    transform:translateX(-115%);
+  }
+  .dwrap:hover .dfront::after,.dwrap:focus-within .dfront::after{
+    transform:translateX(115%);transition:transform .85s ease;
+  }
+  .dwrap:hover .dfront,.dwrap:focus-within .dfront{
+    border-color:#39FF14;
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.35), 0 0 18px rgba(57,255,20,0.22);
+  }
+  .dlogo{
+    width:44px;height:44px;flex-shrink:0;border-radius:0;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(168,85,247,0.45);background:rgba(168,85,247,0.10);
+    color:#E9D5FF;transition:color .3s ease, border-color .3s ease;
+  }
+  .dlogo svg{width:24px;height:24px;fill:currentColor;display:block}
+  .dwrap:hover .dlogo,.dwrap:focus-within .dlogo{color:#39FF14;border-color:rgba(57,255,20,0.55)}
+  .dmeta{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+  .dmeta strong{font-size:15.5px;font-weight:700;color:#FFFFFF;white-space:nowrap}
+  .dmeta small{
+    font-family:"JetBrains Mono",monospace;font-size:12.5px;color:#CBD5E1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* Puxador: barra horizontal minimalista centrada na frente */
+  .dpull{
+    margin:0 auto;flex-shrink:0;width:64px;height:7px;border-radius:0;
+    background:linear-gradient(180deg, rgba(233,213,255,0.9), rgba(168,85,247,0.55) 55%, rgba(57,255,20,0.35));
+    box-shadow:0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .darrow{flex-shrink:0;color:#A855F7;display:flex;transition:color .3s ease, transform .3s ease}
+  .darrow svg{width:18px;height:18px;display:block}
+  .dwrap:hover .darrow,.dwrap:focus-within .darrow{color:#39FF14;transform:translate(2px,-2px)}
+  /* Etiqueta "Copiado!" da gaveta de e-mail */
+  .copied-tag{
+    position:absolute;top:8px;right:10px;z-index:3;pointer-events:none;
+    font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.06em;
+    color:#39FF14;border:1px solid rgba(57,255,20,0.6);background:rgba(10,20,6,0.88);
+    padding:3px 8px;border-radius:0;
+    opacity:0;transform:translateY(-4px);
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .copied-tag.show{opacity:1;transform:translateY(0)}
+  /* ==== Painel de servidor de cada gaveta: LEDs verdes neon de
+     atividade piscando (cada gaveta com seu próprio ritmo, via --off),
+     fendas de ventilação discretas e status ONLINE em mono. No hover
+     os LEDs aceleram — a unidade "acorda" junto com a gaveta. ==== */
+  .srv{display:flex;flex-direction:column;gap:5px;flex-shrink:0;margin-left:2px}
+  .srv-top{display:flex;align-items:center;gap:5px}
+  .led{
+    width:6px;height:6px;border-radius:50%;display:block;flex-shrink:0;
+    background:#39FF14;box-shadow:0 0 6px rgba(57,255,20,0.9), 0 0 2px rgba(57,255,20,0.9);
+  }
+  .led-pwr{animation:ledPulse 2.8s ease-in-out infinite}
+  @keyframes ledPulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .led-act{animation:ledBlink 1.7s linear infinite;animation-delay:calc(var(--off,0s) + var(--ld,0s))}
+  .srv-top i:nth-of-type(3){--ld:.5s}
+  @keyframes ledBlink{
+    0%,100%{opacity:1}
+    7%{opacity:.2}
+    15%{opacity:1}
+    52%{opacity:1}
+    58%{opacity:.25}
+    66%{opacity:1}
+    84%{opacity:.35}
+    90%{opacity:1}
+  }
+  .cabinet-stack > .dwrap:nth-child(1){--off:0s}
+  .cabinet-stack > .dwrap:nth-child(2){--off:.55s}
+  .cabinet-stack > .dwrap:nth-child(3){--off:1.05s}
+  .cabinet-stack > .dwrap:nth-child(4){--off:.3s}
+  .cabinet-stack > .dwrap:nth-child(5){--off:.8s}
+  .dwrap:hover .led-act,.dwrap:focus-within .led-act{animation-duration:.6s}
+  .srv-status{
+    font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
+    color:#39FF14;opacity:.8;margin-left:3px;white-space:nowrap;
+    transition:opacity .3s ease;
+  }
+  .dwrap:hover .srv-status,.dwrap:focus-within .srv-status{opacity:1}
+  .srv-vent{
+    width:54px;height:13px;opacity:.5;
+    background:repeating-linear-gradient(to bottom, rgba(203,190,235,0.32) 0, rgba(203,190,235,0.32) 2px, transparent 2px, transparent 5px);
+    transition:opacity .3s ease;
+  }
+  .dwrap:hover .srv-vent,.dwrap:focus-within .srv-vent{opacity:.85}
+  @media (max-width:560px){
+    .cabinet{padding:12px}
+    .dfront{min-height:66px;padding:11px 12px;gap:10px}
+    .dlogo{width:38px;height:38px}
+    .dlogo svg{width:21px;height:21px}
+    .dpull{width:40px}
+    .dmeta small{font-size:11.5px}
+    .cabinet{margin-top:26px}
+    .srv-vent,.srv-status{display:none}
+    .srv{gap:0}
+  }
 
   footer{padding:22px 0 34px;color:var(--muted);font-size:13px}
   .footer-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
@@ -575,8 +752,11 @@
       linear-gradient(to right, rgba(5,6,4,.82), rgba(5,6,4,.45) 75%),
       linear-gradient(to top, #050604 0%, transparent 30%)}
     .about,.contact{grid-template-columns:1fr}
+    #contato{padding-top:52px}
+    .cabinet{margin-top:28px}
     nav{display:none}
-    .header-inner{justify-content:center}
+    .header-inner{justify-content:flex-start}
+    .translator-menu{left:0;right:auto}
   }
   /* Sem bloco de "prefers-reduced-motion" desligando animações: o dono da
      página pediu a digitação, o cursor piscando e as animações do hero
@@ -625,6 +805,76 @@
   #pdxCanvas{
     position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;
   }
+
+  /* ============ TRADUTOR — botão só com a logo, na barra de navegação
+     do topo, do lado esquerdo e imediatamente antes do link "Sobre".
+     Ao clicar, abre a lista de idiomas (as 4 línguas mais faladas do
+     mundo + o Português original). Enquanto a tradução é aplicada,
+     um véu desfoca a página inteira (#translateOverlay). ==== */
+  .translator{position:relative;flex-shrink:0;z-index:60;margin-right:2px}
+  .translator-btn{
+    width:44px;height:44px;min-height:44px;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;border-radius:10px;
+    background:rgba(12,10,18,0.55);color:#E9D5FF;
+    -webkit-backdrop-filter:blur(12px) saturate(155%);backdrop-filter:blur(12px) saturate(155%);
+    border:1px solid rgba(168,85,247,0.60);
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.35), 0 10px 26px rgba(0,0,0,0.55);
+    transition:border-color .25s ease, color .25s ease, box-shadow .25s ease;
+  }
+  .translator-btn svg{width:23px;height:23px;display:block}
+  .translator-btn:hover,.translator-btn:focus-visible,.translator-btn[aria-expanded="true"]{
+    border-color:#39FF14;color:#39FF14;outline:none;
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.35), 0 10px 26px rgba(0,0,0,0.55), 0 0 18px rgba(57,255,20,0.25);
+  }
+  .translator-menu{
+    position:absolute;right:0;left:auto;top:calc(100% + 10px);width:min(272px,calc(100vw - 40px));
+    background:rgba(10,8,16,0.97);border:1px solid rgba(168,85,247,0.60);border-radius:14px;
+    -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(233,213,255,0.30), 0 22px 44px rgba(0,0,0,0.75);
+    padding:8px;
+  }
+  .translator-menu[hidden]{display:none}
+  .translator-title{
+    margin:6px 10px 8px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;
+    letter-spacing:.09em;text-transform:uppercase;color:#39FF14;
+  }
+  .lang-option{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+    background:transparent;border:1px solid transparent;border-radius:10px;color:#fff;
+    padding:9px 10px;min-height:54px;font:inherit;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .lang-option:hover{background:rgba(168,85,247,0.16)}
+  .lang-option:focus-visible{outline:2px solid #39FF14;outline-offset:2px}
+  .lang-option.is-active{border-color:rgba(57,255,20,0.55);background:rgba(57,255,20,0.07)}
+  .lang-code{
+    width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(168,85,247,0.50);border-radius:8px;color:#E9D5FF;
+    font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;
+  }
+  .lang-option.is-active .lang-code{border-color:rgba(57,255,20,0.6);color:#39FF14}
+  .lang-names{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
+  .lang-names strong{font-size:15px;font-weight:700;color:#fff}
+  .lang-names small{font-size:12px;color:#CBD5E1}
+  .lang-check{flex-shrink:0;color:#39FF14;opacity:0;display:flex}
+  .lang-check svg{width:18px;height:18px;display:block}
+  .lang-option.is-active .lang-check{opacity:1}
+  /* Véu de carregamento da tradução: desfoca a página INTEIRA enquanto
+     a tradução é aplicada e só some quando ela já está na tela. */
+  #translateOverlay{
+    position:fixed;inset:0;z-index:300;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    background:rgba(4,4,8,0.45);
+    -webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);
+  }
+  #translateOverlay[hidden]{display:none}
+  .translate-spinner{
+    width:46px;height:46px;border-radius:50%;
+    border:3px solid rgba(168,85,247,0.35);border-top-color:#39FF14;
+    animation:translateSpin .8s linear infinite;
+  }
+  @keyframes translateSpin{to{transform:rotate(360deg)}}
+  #translateStatus{margin:0;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,0.9)}
 </style>
 <script>
   /* Entrada por partículas: marca o <html> antes da pintura e agenda o
@@ -667,6 +917,39 @@
 
 <header>
   <div class="wrap header-inner">
+    <div class="translator" id="translator" data-notranslate>
+      <button class="translator-btn" id="translatorBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="translatorMenu" aria-label="Traduzir página — Translate page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+      </button>
+      <div class="translator-menu" id="translatorMenu" hidden role="menu" aria-label="Escolher idioma">
+        <p class="translator-title">Traduzir página</p>
+        <button type="button" class="lang-option is-active" data-lang="pt" role="menuitemradio" aria-checked="true">
+          <span class="lang-code">PT</span>
+          <span class="lang-names"><strong>Português</strong><small>Original</small></span>
+          <span class="lang-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </button>
+        <button type="button" class="lang-option" data-lang="en" role="menuitemradio" aria-checked="false">
+          <span class="lang-code">EN</span>
+          <span class="lang-names"><strong>English</strong><small>Inglês</small></span>
+          <span class="lang-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </button>
+        <button type="button" class="lang-option" data-lang="zh" role="menuitemradio" aria-checked="false">
+          <span class="lang-code">中文</span>
+          <span class="lang-names"><strong>中文</strong><small>Mandarim (chinês)</small></span>
+          <span class="lang-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </button>
+        <button type="button" class="lang-option" data-lang="hi" role="menuitemradio" aria-checked="false">
+          <span class="lang-code">हिन</span>
+          <span class="lang-names"><strong>हिन्दी</strong><small>Hindi</small></span>
+          <span class="lang-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </button>
+        <button type="button" class="lang-option" data-lang="es" role="menuitemradio" aria-checked="false">
+          <span class="lang-code">ES</span>
+          <span class="lang-names"><strong>Español</strong><small>Espanhol</small></span>
+          <span class="lang-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </button>
+      </div>
+    </div>
     <nav aria-label="Navegação principal">
       <a href="#sobre">Sobre</a>
       <a href="#habilidades">Habilidades</a>
@@ -1025,11 +1308,95 @@
         <h2>Vamos <em>conversar?</em></h2>
         <p>Se você tem um processo pra automatizar, um site pra tirar do papel ou uma vaga que encaixa no meu perfil, me chama.</p>
       </div>
-      <div class="contact-links">
-        <a href="https://wa.me/5571992929320" target="_blank" rel="noopener">WhatsApp <span>+55 (71) 9 9292-9320 →</span></a>
-        <a href="https://github.com/JeremiasSantana" target="_blank" rel="noopener">GitHub <span>@JeremiasSantana →</span></a>
-        <a href="https://www.linkedin.com/in/jeremias-santana-b4ab02272/" target="_blank" rel="noopener">LinkedIn <span>Jeremias Santana →</span></a>
-        <a href="mailto:jeremiassantana50@gmail.com">E-mail <span>jeremiassantana50@gmail.com →</span></a>
+      <div class="cabinet" aria-label="Gaveteiro de contatos">
+        <div class="rack-head" aria-hidden="true">
+          <span class="rack-id"><i class="led led-pwr"></i>SRV-01 · CODEBYJOTA</span>
+          <span class="rack-state">ONLINE</span>
+        </div>
+        <div class="cabinet-stack">
+
+          <div class="dwrap">
+            <span class="dslot" aria-hidden="true"></span>
+            <a class="drawer" href="https://www.instagram.com/codebyjota/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @codebyjota (abre em nova aba)">
+              <span class="dface dtop" aria-hidden="true"></span>
+              <span class="dface dside-l" aria-hidden="true"></span>
+              <span class="dface dside-r" aria-hidden="true"></span>
+              <span class="dfront">
+                <span class="dlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 4.35.63 5.14C.333 5.905.131 6.775.072 8.053.012 9.333 0 9.74 0 12s.015 2.667.072 3.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg></span>
+                <span class="dmeta"><strong>Instagram</strong><small>@codebyjota</small></span>
+                <span class="srv" aria-hidden="true"><span class="srv-top"><i class="led led-pwr"></i><i class="led led-act"></i><i class="led led-act"></i><span class="srv-status">ONLINE</span></span><span class="srv-vent"></span></span>
+                <span class="dpull" aria-hidden="true"></span>
+                <span class="darrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M6 18L18 6M9 6h9v9"/></svg></span>
+              </span>
+            </a>
+          </div>
+
+          <div class="dwrap">
+            <span class="dslot" aria-hidden="true"></span>
+            <a class="drawer" href="https://github.com/JeremiasSantana" target="_blank" rel="noopener noreferrer" aria-label="GitHub: @JeremiasSantana (abre em nova aba)">
+              <span class="dface dtop" aria-hidden="true"></span>
+              <span class="dface dside-l" aria-hidden="true"></span>
+              <span class="dface dside-r" aria-hidden="true"></span>
+              <span class="dfront">
+                <span class="dlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
+                <span class="dmeta"><strong>GitHub</strong><small>@JeremiasSantana</small></span>
+                <span class="srv" aria-hidden="true"><span class="srv-top"><i class="led led-pwr"></i><i class="led led-act"></i><i class="led led-act"></i><span class="srv-status">ONLINE</span></span><span class="srv-vent"></span></span>
+                <span class="dpull" aria-hidden="true"></span>
+                <span class="darrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M6 18L18 6M9 6h9v9"/></svg></span>
+              </span>
+            </a>
+          </div>
+
+          <div class="dwrap">
+            <span class="dslot" aria-hidden="true"></span>
+            <a class="drawer" href="https://www.linkedin.com/in/jeremias-santana-b4ab02272/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn: Jeremias Santana (abre em nova aba)">
+              <span class="dface dtop" aria-hidden="true"></span>
+              <span class="dface dside-l" aria-hidden="true"></span>
+              <span class="dface dside-r" aria-hidden="true"></span>
+              <span class="dfront">
+                <span class="dlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+                <span class="dmeta"><strong>LinkedIn</strong><small>Jeremias Santana</small></span>
+                <span class="srv" aria-hidden="true"><span class="srv-top"><i class="led led-pwr"></i><i class="led led-act"></i><i class="led led-act"></i><span class="srv-status">ONLINE</span></span><span class="srv-vent"></span></span>
+                <span class="dpull" aria-hidden="true"></span>
+                <span class="darrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M6 18L18 6M9 6h9v9"/></svg></span>
+              </span>
+            </a>
+          </div>
+
+          <div class="dwrap">
+            <span class="dslot" aria-hidden="true"></span>
+            <a class="drawer" href="https://wa.me/5571992929320" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp: +55 (71) 9 9292-9320 (abre em nova aba)">
+              <span class="dface dtop" aria-hidden="true"></span>
+              <span class="dface dside-l" aria-hidden="true"></span>
+              <span class="dface dside-r" aria-hidden="true"></span>
+              <span class="dfront">
+                <span class="dlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></span>
+                <span class="dmeta"><strong>WhatsApp</strong><small>+55 (71) 9 9292-9320</small></span>
+                <span class="srv" aria-hidden="true"><span class="srv-top"><i class="led led-pwr"></i><i class="led led-act"></i><i class="led led-act"></i><span class="srv-status">ONLINE</span></span><span class="srv-vent"></span></span>
+                <span class="dpull" aria-hidden="true"></span>
+                <span class="darrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M6 18L18 6M9 6h9v9"/></svg></span>
+              </span>
+            </a>
+          </div>
+
+          <div class="dwrap">
+            <span class="dslot" aria-hidden="true"></span>
+            <button class="drawer" id="drawerEmail" type="button" data-email="jeremiassantana50@gmail.com" aria-label="E-mail: copiar jeremiassantana50@gmail.com">
+              <span class="dface dtop" aria-hidden="true"></span>
+              <span class="dface dside-l" aria-hidden="true"></span>
+              <span class="dface dside-r" aria-hidden="true"></span>
+              <span class="dfront">
+                <span class="dlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+                <span class="dmeta"><strong>E-mail</strong><small>jeremiassantana50@gmail.com</small></span>
+                <span class="srv" aria-hidden="true"><span class="srv-top"><i class="led led-pwr"></i><i class="led led-act"></i><i class="led led-act"></i><span class="srv-status">ONLINE</span></span><span class="srv-vent"></span></span>
+                <span class="dpull" aria-hidden="true"></span>
+                <span class="darrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+                <span class="copied-tag" aria-hidden="true">Copiado!</span>
+              </span>
+            </button>
+          </div>
+
+        </div>
       </div>
     </div>
   </section>
@@ -2295,6 +2662,710 @@
   measure();
   render();
   updateUi();
+})();
+</script>
+
+<script>
+/* Gaveta de e-mail do gaveteiro 3D (Contato): o clique NÃO navega —
+   copia o endereço pra área de transferência e mostra a etiqueta
+   neon "Copiado!" na frente da gaveta por ~2s. Fallback com textarea
+   + execCommand pra navegadores/webviews sem Clipboard API. */
+(function(){
+  var btn = document.getElementById('drawerEmail');
+  if(!btn) return;
+  var tag = btn.querySelector('.copied-tag');
+  var timer = null;
+  function showTag(){
+    if(!tag) return;
+    tag.classList.add('show');
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(function(){ tag.classList.remove('show'); }, 2000);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  btn.addEventListener('click', function(){
+    var email = btn.getAttribute('data-email') || '';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(email).then(showTag, function(){
+        fallbackCopy(email);
+        showTag();
+      });
+    } else {
+      fallbackCopy(email);
+      showTag();
+    }
+  });
+})();
+</script>
+
+<div id="translateOverlay" data-notranslate hidden role="status" aria-live="polite">
+  <div class="translate-spinner" aria-hidden="true"></div>
+  <p id="translateStatus">Traduzindo…</p>
+</div>
+
+<script>
+/* ============ TRADUTOR DA PÁGINA INTEIRA ============
+   O botão (só a logo) fica na barra de navegação do topo, do lado
+   esquerdo e imediatamente antes do link "Sobre". Ao clicar,
+   abre a lista com as 4 línguas mais faladas do mundo (inglês, mandarim,
+   hindi e espanhol) mantendo o Português (original). Ao escolher uma,
+   a página inteira é traduzida a partir do dicionário abaixo: TODOS os
+   nós de texto e aria-labels fora do próprio tradutor são coletados na
+   carga (com o texto original guardado), restaurados e reaplicados na
+   língua escolhida — assim dá pra trocar de língua quantas vezes
+   quiser e voltar pro português sem perder nada. Enquanto a tradução
+   é aplicada, o #translateOverlay desfoca a página inteira
+   (backdrop-filter: blur) e só some quando a tradução já está na tela.
+   O cartão das Habilidades é preenchido por JS ao passar o mouse, então
+   um MutationObserver traduz o texto dele assim que ele aparece. */
+(function(){
+  var I18N = {
+    en: {
+      "Sobre": "About", "Habilidades": "Skills", "Projetos": "Projects", "Contato": "Contact",
+      "Navegação principal": "Main navigation",
+      "Apresentação do Jeremias": "Jeremias' introduction",
+      "Jeremias Santana — Desenvolvedor Python, RPA e Automação de Processos": "Jeremias Santana — Python Developer, RPA & Process Automation",
+      "Portfólio pessoal": "Personal portfolio",
+      "Desenvolvedor Python": "Python Developer",
+      "RPA e Automação de Processos": "RPA & Process Automation",
+      "Transformo desafios operacionais em soluções automatizadas com Python e RPA. Crio scripts, robôs e sistemas web que economizam tempo e eliminam trabalho repetitivo.": "I turn operational challenges into automated solutions with Python and RPA. I build scripts, robots and web systems that save time and eliminate repetitive work.",
+      "Ver projetos →": "See projects →",
+      "Entrar em contato": "Get in touch",
+      "Inglês intermediário": "Intermediate English",
+      "Mova o cursor — a foto reage": "Move your cursor — the photo reacts",
+      "Sobre mim": "About me",
+      "Um resumo rápido de quem eu sou e do que eu faço.": "A quick summary of who I am and what I do.",
+      "O que eu faço": "What I do",
+      "Sou desenvolvedor focado em Python, automação de processos (RPA) e automação de testes. Trabalho com produção assistida por IA — agentes de codificação, testes automatizados e revisão própria do código — para entregar mais rápido sem perder qualidade.": "I'm a developer focused on Python, process automation (RPA) and test automation. I work with AI-assisted production — coding agents, automated tests and my own code review — to deliver faster without losing quality.",
+      "Hoje estudo Análise e Desenvolvimento de Sistemas na Estácio e desenvolvo projetos próprios, como o app de download de vídeos do Telegram.": "I'm currently studying Systems Analysis and Development at Estácio and building my own projects, such as the Telegram video downloader app.",
+      "Nome completo": "Full name", "Área": "Field", "Cidade": "City", "Formação": "Education",
+      "Python · RPA · Automação": "Python · RPA · Automation",
+      "As ferramentas e tecnologias que uso no dia a dia. Passe o mouse sobre cada uma — ou toque nela — para ver o que é, o que eu sei fazer com ela e as ferramentas que uso.": "The tools and technologies I use every day. Hover over each one — or tap it — to see what it is, what I can do with it and the tools I use.",
+      "Automação de Processos": "Process Automation",
+      "Automação de Testes": "Test Automation",
+      "O que eu sei fazer": "What I can do",
+      "Ferramentas que uso": "Tools I use",
+      "Minha linguagem principal: simples de ler, poderosa e presente em quase tudo que eu construo — de scripts rápidos a sistemas completos.": "My main language: simple to read, powerful and present in almost everything I build — from quick scripts to complete systems.",
+      "Criar scripts e robôs que executam tarefas sozinhos, coletar e tratar dados, ler e gerar arquivos e planilhas, integrar sistemas por API e montar o núcleo de apps e backends — como o baixador de vídeos do Telegram.": "Build scripts and robots that run tasks on their own, collect and process data, read and generate files and spreadsheets, integrate systems via API and build the core of apps and backends — like the Telegram video downloader.",
+      "Automação robótica de processos: robôs de software que imitam as ações de uma pessoa no computador — clicar, digitar, copiar e colar — só que sem parar e sem errar por cansaço.": "Robotic process automation: software robots that mimic a person's actions on the computer — clicking, typing, copying and pasting — except they never stop and never get tired or make mistakes.",
+      "Automatizar rotinas repetitivas em sites e sistemas: fazer login, preencher formulários, extrair dados de telas, baixar e organizar arquivos e executar fluxos completos de ponta a ponta.": "Automate repetitive routines on websites and systems: logging in, filling out forms, extracting data from screens, downloading and organizing files and running complete end-to-end flows.",
+      "BotCity · UiPath · Python com Playwright e Selenium": "BotCity · UiPath · Python with Playwright and Selenium",
+      "É transformar uma tarefa manual e repetitiva do dia a dia em um fluxo automático que roda sozinho, do início ao fim.": "It's turning a manual, repetitive everyday task into an automatic flow that runs on its own, from start to finish.",
+      "Mapear o processo como ele é feito hoje, encontrar os passos repetitivos e os gargalos, desenhar o fluxo automatizado, construir o robô ou script, tratar erros e exceções e entregar a rotina rodando sem intervenção manual.": "Map the process as it's done today, find the repetitive steps and bottlenecks, design the automated flow, build the robot or script, handle errors and exceptions and deliver the routine running with no manual intervention.",
+      "Python · RPA (BotCity e UiPath) · APIs e webhooks · Excel · SQL": "Python · RPA (BotCity and UiPath) · APIs and webhooks · Excel · SQL",
+      "Testes executados por código, não pela mão: o robô abre o site ou sistema, usa como um usuário de verdade e confere se tudo funciona.": "Tests run by code, not by hand: the robot opens the website or system, uses it like a real user and checks that everything works.",
+      "Criar testes que navegam, clicam, preenchem formulários e validam resultados, repetir a mesma checagem quantas vezes for preciso e encontrar erros antes que eles cheguem a quem usa o sistema.": "Create tests that browse, click, fill out forms and validate results, repeat the same check as many times as needed and find errors before they reach the people using the system.",
+      "Framework de Python rápido e moderno para criar APIs e o backend de aplicações web — é ele que conecta a tela do usuário ao núcleo em Python.": "A fast, modern Python framework for building APIs and the backend of web applications — it's what connects the user's screen to the Python core.",
+      "Criar rotas e endpoints, receber e responder dados em JSON, ligar o front-end às minhas automações e servir aplicações web. É o backend do meu app de download de vídeos do Telegram, inclusive dentro do APK Android.": "Create routes and endpoints, receive and respond with JSON data, connect the front-end to my automations and serve web applications. It's the backend of my Telegram video downloader app, including inside the Android APK.",
+      "O Git registra cada versão do código no meu computador; o GitHub guarda esse histórico online, onde meus projetos ficam salvos e publicados.": "Git records every version of the code on my computer; GitHub keeps that history online, where my projects are saved and published.",
+      "Versionar projetos com commits e branches, subir e organizar repositórios, voltar a uma versão anterior quando algo quebra e publicar meu código — todos os meus projetos estão no GitHub.": "Version projects with commits and branches, upload and organize repositories, go back to a previous version when something breaks and publish my code — all my projects are on GitHub.",
+      "Git no terminal · GitHub · GitHub Actions (build do APK) · VS Code": "Git in the terminal · GitHub · GitHub Actions (APK build) · VS Code",
+      "A dupla que constrói as páginas da web: o HTML monta a estrutura e o conteúdo, e o CSS dá o visual — layout, cores, fontes e responsividade.": "The duo that builds web pages: HTML sets up the structure and content, and CSS provides the look — layout, colors, fonts and responsiveness.",
+      "Montar sites e portfólios completos do zero, como este site aqui e o portfólio do cliente Lucas Bressane, já preparados para funcionar bem no celular e no computador.": "Build complete websites and portfolios from scratch, like this site here and my client Lucas Bressane's portfolio, ready to work well on mobile and desktop.",
+      "HTML5 · CSS3 · VS Code · Vercel e Netlify para publicar": "HTML5 · CSS3 · VS Code · Vercel and Netlify to publish",
+      "A planilha mais usada nas empresas — e uma das maiores fontes de trabalho manual repetitivo, por isso aparece tanto nas automações.": "The spreadsheet most used in companies — and one of the biggest sources of repetitive manual work, which is why it shows up so often in automations.",
+      "Organizar e tratar dados em tabelas, trabalhar com fórmulas e, principalmente, automatizar planilhas com Python: ler, preencher, consolidar e gerar relatórios sem abrir arquivo por arquivo na mão.": "Organize and process data in tables, work with formulas and, most importantly, automate spreadsheets with Python: read, fill in, consolidate and generate reports without opening file after file by hand.",
+      "Microsoft Excel · Python com openpyxl e pandas": "Microsoft Excel · Python with openpyxl and pandas",
+      "Meus projetos públicos no GitHub, numa roleta 3D: arraste para girar, use as setas ou a roda do mouse. Quando ela para, a demonstração do projeto da frente começa a rodar.": "My public projects on GitHub, in a 3D roulette: drag to spin, use the arrows or the mouse wheel. When it stops, the demo of the front project starts running.",
+      "Demonstração Ilustrativa": "Illustrative Demo",
+      "Ver Repositório": "View Repository",
+      "Baixador de Vídeos do Telegram": "Telegram Video Downloader",
+      "CodeByJota — Site Pessoal": "CodeByJota — Personal Website",
+      "Portfólio — Lucas Bressane": "Portfolio — Lucas Bressane",
+      "Automatizador de Pagamentos Internacionais": "International Payments Automator",
+      "Pacote Senha-Hash": "Password-Hash Package",
+      "Automatizador de E-mail": "Email Automator",
+      "Procurador de Clima": "Weather Finder",
+      "Python · Bot de Telegram": "Python · Telegram Bot",
+      "Site · HTML · CSS · JS": "Website · HTML · CSS · JS",
+      "Python · Automação Web": "Python · Web Automation",
+      "Python · Biblioteca": "Python · Library",
+      "Automação · E-mail": "Automation · Email",
+      "Python · API de Clima": "Python · Weather API",
+      "App que baixa vídeos de grupos do Telegram, com versão web e APK Android rodando o mesmo núcleo em Python (Telethon + FastAPI). Você indica o grupo — normal ou com tópicos — e o app cuida do resto.": "An app that downloads videos from Telegram groups, with a web version and an Android APK running the same Python core (Telethon + FastAPI). You point to the group — regular or with topics — and the app takes care of the rest.",
+      "Bot do Telegram em Python que trabalha direto na conversa: você manda um comando como o /ytvideo com o link, e ele baixa e devolve o vídeo na própria conversa, sem abrir nenhum site.": "A Telegram bot in Python that works right in the chat: you send a command like /ytvideo with the link, and it downloads and returns the video in the chat itself, without opening any website.",
+      "Meu site e portfólio, onde mostro meus projetos e serviços como desenvolvedor — HTML, CSS e JavaScript puros, com partículas, vidro líquido e esta roleta 3D. É este site aqui.": "My website and portfolio, where I showcase my projects and services as a developer — pure HTML, CSS and JavaScript, with particles, liquid glass and this 3D roulette. It's this very site.",
+      "Site portfólio que construí para um cliente produtor audiovisual e fotógrafo, em HTML e CSS limpos, com paleta dark rock — trabalho voluntário que virou vitrine do trabalho dele.": "A portfolio website I built for a client who is an audiovisual producer and photographer, in clean HTML and CSS, with a dark rock palette — volunteer work that became a showcase of his work.",
+      "Robô em Python que automatiza o fluxo de pagamentos internacionais: lê a planilha, entra no portal, lança cada pagamento e confere os valores — sem ninguém repetir a rotina na mão.": "A Python robot that automates the international payments flow: it reads the spreadsheet, logs into the portal, enters each payment and checks the amounts — with nobody repeating the routine by hand.",
+      "Bot em Python que faz o teste de digitação do Monkey Type sozinho: lê as palavras que aparecem na tela e digita tudo com velocidade e precisão constantes, do início ao fim do teste.": "A Python bot that takes the Monkey Type typing test on its own: it reads the words that appear on screen and types everything with constant speed and accuracy, from the start to the end of the test.",
+      "Bot feito com BotCity que joga Cookie Clicker sozinho: clica no cookie sem parar, junta os pontos e compra os upgrades automaticamente sempre que dá.": "A bot built with BotCity that plays Cookie Clicker on its own: it clicks the cookie non-stop, collects the points and automatically buys upgrades whenever it can.",
+      "Biblioteca Python para trabalhar com senhas do jeito certo: gera hashes seguros com salt e verifica senhas contra o hash salvo, pronta para importar em qualquer projeto.": "A Python library for handling passwords the right way: it generates secure hashes with salt and verifies passwords against the saved hash, ready to import into any project.",
+      "Automatizador de e-mails simples: monta a mensagem uma vez e dispara para a lista inteira de contatos de forma automática, sem copiar e colar um por um.": "A simple email automator: it builds the message once and sends it to the whole contact list automatically, without copying and pasting one by one.",
+      "Ferramenta em Python que consulta o clima de qualquer cidade por API e mostra temperatura, condições e previsão direto no terminal.": "A Python tool that checks the weather in any city via API and shows the temperature, conditions and forecast right in the terminal.",
+      "Grupo do Telegram": "Telegram Group",
+      "bot do app ativo": "app bot active",
+      "alguém baixa o vídeo da aula de hoje?": "can someone download today's class video?",
+      "Baixando o vídeo do grupo…": "Downloading the group video…",
+      "Pronto! 48,2 MB — salvo na pasta do app.": "Done! 48.2 MB — saved in the app folder.",
+      "bot · online": "bot · online",
+      "Recebido! Baixando agora…": "Received! Downloading now…",
+      "Aqui está o seu vídeo — 12,4 MB.": "Here's your video — 12.4 MB.",
+      "Desenvolvedor Python — RPA e Automação": "Python Developer — RPA & Automation",
+      "Lucas Bressane — Portfólio": "Lucas Bressane — Portfolio",
+      "Trabalhos": "Work",
+      "> login no portal… ok": "> logging into the portal… ok",
+      "> planilha lida: 24 pagamentos": "> spreadsheet read: 24 payments",
+      "> processando #001 → #024…": "> processing #001 → #024…",
+      "> câmbio aplicado e taxas conferidas": "> exchange rate applied and fees checked",
+      "> concluído: 24 pagamentos enviados": "> done: 24 payments sent",
+      "o rápido rato roeu a roupa": "the quick rat gnawed the clothes",
+      "WPM 94 · precisão 98% · sem erros": "WPM 94 · accuracy 98% · no errors",
+      "o bot lê a palavra na tela e digita sozinho": "the bot reads the word on screen and types on its own",
+      "> comprando upgrade: Cursor ×10": "> buying upgrade: Cursor ×10",
+      "> comprando upgrade: Grandma ×5": "> buying upgrade: Grandma ×5",
+      "> senha recebida: ••••••••": "> password received: ••••••••",
+      "> gerando hash seguro (salt + custo 12)…": "> generating secure hash (salt + cost 12)…",
+      "> verificação da senha: OK": "> password verification: OK",
+      "> lista de contatos carregada: 38": "> contact list loaded: 38",
+      "> enviando 1/38… 19/38… 38/38": "> sending 1/38… 19/38… 38/38",
+      "> concluído: 38 enviados, 0 erros": "> done: 38 sent, 0 errors",
+      "> consultando a API de clima…": "> checking the weather API…",
+      "> Cosmópolis — SP: 27°C, céu limpo": "> Cosmópolis — SP: 27°C, clear sky",
+      "> umidade 41% · vento 12 km/h": "> humidity 41% · wind 12 km/h",
+      "> previsão de amanhã: 29°C, sol": "> tomorrow's forecast: 29°C, sunny",
+      "Vamos": "Let's",
+      "conversar?": "talk?",
+      "Se você tem um processo pra automatizar, um site pra tirar do papel ou uma vaga que encaixa no meu perfil, me chama.": "If you have a process to automate, a website to bring to life or a job opening that fits my profile, reach out.",
+      "Gaveteiro de contatos": "Contact drawer cabinet",
+      "Instagram: @codebyjota (abre em nova aba)": "Instagram: @codebyjota (opens in a new tab)",
+      "GitHub: @JeremiasSantana (abre em nova aba)": "GitHub: @JeremiasSantana (opens in a new tab)",
+      "LinkedIn: Jeremias Santana (abre em nova aba)": "LinkedIn: Jeremias Santana (opens in a new tab)",
+      "WhatsApp: +55 (71) 9 9292-9320 (abre em nova aba)": "WhatsApp: +55 (71) 9 9292-9320 (opens in a new tab)",
+      "E-mail: copiar jeremiassantana50@gmail.com": "Email: copy jeremiassantana50@gmail.com",
+      "E-mail": "Email",
+      "Copiado!": "Copied!",
+      "Cosmópolis — SP, Brasil": "Cosmópolis — SP, Brazil",
+      "Roleta 3D de projetos — arraste para girar, setas do teclado também funcionam": "3D project roulette — drag to spin, keyboard arrows work too",
+      "Projeto anterior": "Previous project",
+      "Próximo projeto": "Next project",
+      "Escolher projeto": "Choose project"
+    },
+    es: {
+      "Sobre": "Sobre", "Habilidades": "Habilidades", "Projetos": "Proyectos", "Contato": "Contacto",
+      "Navegação principal": "Navegación principal",
+      "Apresentação do Jeremias": "Presentación de Jeremias",
+      "Jeremias Santana — Desenvolvedor Python, RPA e Automação de Processos": "Jeremias Santana — Desarrollador Python, RPA y Automatización de Procesos",
+      "Portfólio pessoal": "Portafolio personal",
+      "Desenvolvedor Python": "Desarrollador Python",
+      "RPA e Automação de Processos": "RPA y Automatización de Procesos",
+      "Transformo desafios operacionais em soluções automatizadas com Python e RPA. Crio scripts, robôs e sistemas web que economizam tempo e eliminam trabalho repetitivo.": "Transformo los desafíos operativos en soluciones automatizadas con Python y RPA. Creo scripts, robots y sistemas web que ahorran tiempo y eliminan el trabajo repetitivo.",
+      "Ver projetos →": "Ver proyectos →",
+      "Entrar em contato": "Ponerse en contacto",
+      "Inglês intermediário": "Inglés intermedio",
+      "Mova o cursor — a foto reage": "Mueve el cursor — la foto reacciona",
+      "Sobre mim": "Sobre mí",
+      "Um resumo rápido de quem eu sou e do que eu faço.": "Un resumen rápido de quién soy y qué hago.",
+      "O que eu faço": "Qué hago",
+      "Sou desenvolvedor focado em Python, automação de processos (RPA) e automação de testes. Trabalho com produção assistida por IA — agentes de codificação, testes automatizados e revisão própria do código — para entregar mais rápido sem perder qualidade.": "Soy desarrollador enfocado en Python, automatización de procesos (RPA) y automatización de pruebas. Trabajo con producción asistida por IA — agentes de codificación, pruebas automatizadas y revisión propia del código — para entregar más rápido sin perder calidad.",
+      "Hoje estudo Análise e Desenvolvimento de Sistemas na Estácio e desenvolvo projetos próprios, como o app de download de vídeos do Telegram.": "Actualmente estudio Análisis y Desarrollo de Sistemas en Estácio y desarrollo proyectos propios, como la app para descargar videos de Telegram.",
+      "Nome completo": "Nombre completo", "Área": "Área", "Cidade": "Ciudad", "Formação": "Formación",
+      "Python · RPA · Automação": "Python · RPA · Automatización",
+      "As ferramentas e tecnologias que uso no dia a dia. Passe o mouse sobre cada uma — ou toque nela — para ver o que é, o que eu sei fazer com ela e as ferramentas que uso.": "Las herramientas y tecnologías que uso a diario. Pasa el mouse sobre cada una — o tócala — para ver qué es, qué sé hacer con ella y las herramientas que uso.",
+      "Automação de Processos": "Automatización de Procesos",
+      "Automação de Testes": "Automatización de Pruebas",
+      "O que eu sei fazer": "Qué sé hacer",
+      "Ferramentas que uso": "Herramientas que uso",
+      "Minha linguagem principal: simples de ler, poderosa e presente em quase tudo que eu construo — de scripts rápidos a sistemas completos.": "Mi lenguaje principal: simple de leer, potente y presente en casi todo lo que construyo — desde scripts rápidos hasta sistemas completos.",
+      "Criar scripts e robôs que executam tarefas sozinhos, coletar e tratar dados, ler e gerar arquivos e planilhas, integrar sistemas por API e montar o núcleo de apps e backends — como o baixador de vídeos do Telegram.": "Crear scripts y robots que ejecutan tareas solos, recopilar y tratar datos, leer y generar archivos y planillas, integrar sistemas por API y montar el núcleo de apps y backends — como el descargador de videos de Telegram.",
+      "Automação robótica de processos: robôs de software que imitam as ações de uma pessoa no computador — clicar, digitar, copiar e colar — só que sem parar e sem errar por cansaço.": "Automatización robótica de procesos: robots de software que imitan las acciones de una persona en la computadora — hacer clic, escribir, copiar y pegar — solo que sin parar y sin equivocarse por cansancio.",
+      "Automatizar rotinas repetitivas em sites e sistemas: fazer login, preencher formulários, extrair dados de telas, baixar e organizar arquivos e executar fluxos completos de ponta a ponta.": "Automatizar rutinas repetitivas en sitios y sistemas: iniciar sesión, rellenar formularios, extraer datos de pantallas, descargar y organizar archivos y ejecutar flujos completos de principio a fin.",
+      "BotCity · UiPath · Python com Playwright e Selenium": "BotCity · UiPath · Python con Playwright y Selenium",
+      "É transformar uma tarefa manual e repetitiva do dia a dia em um fluxo automático que roda sozinho, do início ao fim.": "Es transformar una tarea manual y repetitiva del día a día en un flujo automático que funciona solo, de principio a fin.",
+      "Mapear o processo como ele é feito hoje, encontrar os passos repetitivos e os gargalos, desenhar o fluxo automatizado, construir o robô ou script, tratar erros e exceções e entregar a rotina rodando sem intervenção manual.": "Mapear el proceso como se hace hoy, encontrar los pasos repetitivos y los cuellos de botella, diseñar el flujo automatizado, construir el robot o script, tratar errores y excepciones y entregar la rutina funcionando sin intervención manual.",
+      "Python · RPA (BotCity e UiPath) · APIs e webhooks · Excel · SQL": "Python · RPA (BotCity y UiPath) · APIs y webhooks · Excel · SQL",
+      "Testes executados por código, não pela mão: o robô abre o site ou sistema, usa como um usuário de verdade e confere se tudo funciona.": "Pruebas ejecutadas por código, no a mano: el robot abre el sitio o sistema, lo usa como un usuario de verdad y comprueba si todo funciona.",
+      "Criar testes que navegam, clicam, preenchem formulários e validam resultados, repetir a mesma checagem quantas vezes for preciso e encontrar erros antes que eles cheguem a quem usa o sistema.": "Crear pruebas que navegan, hacen clic, rellenan formularios y validan resultados, repetir la misma comprobación cuantas veces sea necesario y encontrar errores antes de que lleguen a quien usa el sistema.",
+      "Framework de Python rápido e moderno para criar APIs e o backend de aplicações web — é ele que conecta a tela do usuário ao núcleo em Python.": "Framework de Python rápido y moderno para crear APIs y el backend de aplicaciones web — es él quien conecta la pantalla del usuario con el núcleo en Python.",
+      "Criar rotas e endpoints, receber e responder dados em JSON, ligar o front-end às minhas automações e servir aplicações web. É o backend do meu app de download de vídeos do Telegram, inclusive dentro do APK Android.": "Crear rutas y endpoints, recibir y responder datos en JSON, conectar el front-end con mis automatizaciones y servir aplicaciones web. Es el backend de mi app para descargar videos de Telegram, incluso dentro del APK de Android.",
+      "O Git registra cada versão do código no meu computador; o GitHub guarda esse histórico online, onde meus projetos ficam salvos e publicados.": "Git registra cada versión del código en mi computadora; GitHub guarda ese historial en línea, donde mis proyectos quedan guardados y publicados.",
+      "Versionar projetos com commits e branches, subir e organizar repositórios, voltar a uma versão anterior quando algo quebra e publicar meu código — todos os meus projetos estão no GitHub.": "Versionar proyectos con commits y ramas, subir y organizar repositorios, volver a una versión anterior cuando algo se rompe y publicar mi código — todos mis proyectos están en GitHub.",
+      "Git no terminal · GitHub · GitHub Actions (build do APK) · VS Code": "Git en la terminal · GitHub · GitHub Actions (build del APK) · VS Code",
+      "A dupla que constrói as páginas da web: o HTML monta a estrutura e o conteúdo, e o CSS dá o visual — layout, cores, fontes e responsividade.": "La dupla que construye las páginas web: HTML monta la estructura y el contenido, y CSS da el aspecto — diseño, colores, fuentes y capacidad de respuesta.",
+      "Montar sites e portfólios completos do zero, como este site aqui e o portfólio do cliente Lucas Bressane, já preparados para funcionar bem no celular e no computador.": "Montar sitios y portafolios completos desde cero, como este sitio y el portafolio del cliente Lucas Bressane, ya preparados para funcionar bien en el celular y en la computadora.",
+      "HTML5 · CSS3 · VS Code · Vercel e Netlify para publicar": "HTML5 · CSS3 · VS Code · Vercel y Netlify para publicar",
+      "A planilha mais usada nas empresas — e uma das maiores fontes de trabalho manual repetitivo, por isso aparece tanto nas automações.": "La planilla más usada en las empresas — y una de las mayores fuentes de trabajo manual repetitivo, por eso aparece tanto en las automatizaciones.",
+      "Organizar e tratar dados em tabelas, trabalhar com fórmulas e, principalmente, automatizar planilhas com Python: ler, preencher, consolidar e gerar relatórios sem abrir arquivo por arquivo na mão.": "Organizar y tratar datos en tablas, trabajar con fórmulas y, principalmente, automatizar planillas con Python: leer, rellenar, consolidar y generar informes sin abrir archivo por archivo a mano.",
+      "Microsoft Excel · Python com openpyxl e pandas": "Microsoft Excel · Python con openpyxl y pandas",
+      "Meus projetos públicos no GitHub, numa roleta 3D: arraste para girar, use as setas ou a roda do mouse. Quando ela para, a demonstração do projeto da frente começa a rodar.": "Mis proyectos públicos en GitHub, en una ruleta 3D: arrastra para girar, usa las flechas o la rueda del mouse. Cuando se detiene, la demostración del proyecto del frente empieza a ejecutarse.",
+      "Demonstração Ilustrativa": "Demostración ilustrativa",
+      "Ver Repositório": "Ver repositorio",
+      "Baixador de Vídeos do Telegram": "Descargador de videos de Telegram",
+      "CodeByJota — Site Pessoal": "CodeByJota — Sitio personal",
+      "Portfólio — Lucas Bressane": "Portafolio — Lucas Bressane",
+      "Automatizador de Pagamentos Internacionais": "Automatizador de pagos internacionales",
+      "Pacote Senha-Hash": "Paquete Contraseña-Hash",
+      "Automatizador de E-mail": "Automatizador de correo electrónico",
+      "Procurador de Clima": "Buscador de clima",
+      "Python · Bot de Telegram": "Python · Bot de Telegram",
+      "Site · HTML · CSS · JS": "Sitio · HTML · CSS · JS",
+      "Python · Automação Web": "Python · Automatización web",
+      "Python · Biblioteca": "Python · Biblioteca",
+      "Automação · E-mail": "Automatización · Correo",
+      "Python · API de Clima": "Python · API de clima",
+      "App que baixa vídeos de grupos do Telegram, com versão web e APK Android rodando o mesmo núcleo em Python (Telethon + FastAPI). Você indica o grupo — normal ou com tópicos — e o app cuida do resto.": "App que descarga videos de grupos de Telegram, con versión web y APK de Android ejecutando el mismo núcleo en Python (Telethon + FastAPI). Indicas el grupo — normal o con temas — y la app se encarga del resto.",
+      "Bot do Telegram em Python que trabalha direto na conversa: você manda um comando como o /ytvideo com o link, e ele baixa e devolve o vídeo na própria conversa, sem abrir nenhum site.": "Bot de Telegram en Python que trabaja directo en la conversación: envías un comando como /ytvideo con el enlace, y él descarga y devuelve el video en la propia conversación, sin abrir ningún sitio.",
+      "Meu site e portfólio, onde mostro meus projetos e serviços como desenvolvedor — HTML, CSS e JavaScript puros, com partículas, vidro líquido e esta roleta 3D. É este site aqui.": "Mi sitio y portafolio, donde muestro mis proyectos y servicios como desarrollador — HTML, CSS y JavaScript puros, con partículas, vidrio líquido y esta ruleta 3D. Es este sitio aquí.",
+      "Site portfólio que construí para um cliente produtor audiovisual e fotógrafo, em HTML e CSS limpos, com paleta dark rock — trabalho voluntário que virou vitrine do trabalho dele.": "Sitio portafolio que construí para un cliente productor audiovisual y fotógrafo, en HTML y CSS limpios, con paleta dark rock — trabajo voluntario que se convirtió en vitrina de su trabajo.",
+      "Robô em Python que automatiza o fluxo de pagamentos internacionais: lê a planilha, entra no portal, lança cada pagamento e confere os valores — sem ninguém repetir a rotina na mão.": "Robot en Python que automatiza el flujo de pagos internacionales: lee la planilla, entra en el portal, registra cada pago y comprueba los valores — sin que nadie repita la rutina a mano.",
+      "Bot em Python que faz o teste de digitação do Monkey Type sozinho: lê as palavras que aparecem na tela e digita tudo com velocidade e precisão constantes, do início ao fim do teste.": "Bot en Python que hace la prueba de mecanografía de Monkey Type solo: lee las palabras que aparecen en la pantalla y escribe todo con velocidad y precisión constantes, de principio a fin de la prueba.",
+      "Bot feito com BotCity que joga Cookie Clicker sozinho: clica no cookie sem parar, junta os pontos e compra os upgrades automaticamente sempre que dá.": "Bot hecho con BotCity que juega Cookie Clicker solo: hace clic en la cookie sin parar, junta los puntos y compra las mejoras automáticamente siempre que puede.",
+      "Biblioteca Python para trabalhar com senhas do jeito certo: gera hashes seguros com salt e verifica senhas contra o hash salvo, pronta para importar em qualquer projeto.": "Biblioteca de Python para trabajar con contraseñas de la manera correcta: genera hashes seguros con salt y verifica contraseñas contra el hash guardado, lista para importar en cualquier proyecto.",
+      "Automatizador de e-mails simples: monta a mensagem uma vez e dispara para a lista inteira de contatos de forma automática, sem copiar e colar um por um.": "Automatizador de correos simple: monta el mensaje una vez y lo envía a toda la lista de contactos de forma automática, sin copiar y pegar uno por uno.",
+      "Ferramenta em Python que consulta o clima de qualquer cidade por API e mostra temperatura, condições e previsão direto no terminal.": "Herramienta en Python que consulta el clima de cualquier ciudad por API y muestra la temperatura, las condiciones y el pronóstico directo en la terminal.",
+      "Grupo do Telegram": "Grupo de Telegram",
+      "bot do app ativo": "bot de la app activo",
+      "alguém baixa o vídeo da aula de hoje?": "¿alguien descarga el video de la clase de hoy?",
+      "Baixando o vídeo do grupo…": "Descargando el video del grupo…",
+      "Pronto! 48,2 MB — salvo na pasta do app.": "¡Listo! 48,2 MB — guardado en la carpeta de la app.",
+      "bot · online": "bot · en línea",
+      "Recebido! Baixando agora…": "¡Recibido! Descargando ahora…",
+      "Aqui está o seu vídeo — 12,4 MB.": "Aquí está tu video — 12,4 MB.",
+      "Desenvolvedor Python — RPA e Automação": "Desarrollador Python — RPA y Automatización",
+      "Lucas Bressane — Portfólio": "Lucas Bressane — Portafolio",
+      "Trabalhos": "Trabajos",
+      "> login no portal… ok": "> iniciando sesión en el portal… ok",
+      "> planilha lida: 24 pagamentos": "> planilla leída: 24 pagos",
+      "> processando #001 → #024…": "> procesando #001 → #024…",
+      "> câmbio aplicado e taxas conferidas": "> tipo de cambio aplicado y tasas comprobadas",
+      "> concluído: 24 pagamentos enviados": "> concluido: 24 pagos enviados",
+      "o rápido rato roeu a roupa": "el rápido ratón royó la ropa",
+      "WPM 94 · precisão 98% · sem erros": "WPM 94 · precisión 98% · sin errores",
+      "o bot lê a palavra na tela e digita sozinho": "el bot lee la palabra en la pantalla y escribe solo",
+      "> comprando upgrade: Cursor ×10": "> comprando mejora: Cursor ×10",
+      "> comprando upgrade: Grandma ×5": "> comprando mejora: Grandma ×5",
+      "> senha recebida: ••••••••": "> contraseña recibida: ••••••••",
+      "> gerando hash seguro (salt + custo 12)…": "> generando hash seguro (salt + costo 12)…",
+      "> verificação da senha: OK": "> verificación de la contraseña: OK",
+      "> lista de contatos carregada: 38": "> lista de contactos cargada: 38",
+      "> enviando 1/38… 19/38… 38/38": "> enviando 1/38… 19/38… 38/38",
+      "> concluído: 38 enviados, 0 erros": "> concluido: 38 enviados, 0 errores",
+      "> consultando a API de clima…": "> consultando la API de clima…",
+      "> Cosmópolis — SP: 27°C, céu limpo": "> Cosmópolis — SP: 27°C, cielo despejado",
+      "> umidade 41% · vento 12 km/h": "> humedad 41% · viento 12 km/h",
+      "> previsão de amanhã: 29°C, sol": "> pronóstico de mañana: 29°C, sol",
+      "Vamos": "Vamos",
+      "conversar?": "¿conversar?",
+      "Se você tem um processo pra automatizar, um site pra tirar do papel ou uma vaga que encaixa no meu perfil, me chama.": "Si tienes un proceso para automatizar, un sitio para hacer realidad o una vacante que encaja con mi perfil, escríbeme.",
+      "Gaveteiro de contatos": "Cajonera de contactos",
+      "Instagram: @codebyjota (abre em nova aba)": "Instagram: @codebyjota (se abre en una pestaña nueva)",
+      "GitHub: @JeremiasSantana (abre em nova aba)": "GitHub: @JeremiasSantana (se abre en una pestaña nueva)",
+      "LinkedIn: Jeremias Santana (abre em nova aba)": "LinkedIn: Jeremias Santana (se abre en una pestaña nueva)",
+      "WhatsApp: +55 (71) 9 9292-9320 (abre em nova aba)": "WhatsApp: +55 (71) 9 9292-9320 (se abre en una pestaña nueva)",
+      "E-mail: copiar jeremiassantana50@gmail.com": "Correo: copiar jeremiassantana50@gmail.com",
+      "E-mail": "Correo electrónico",
+      "Copiado!": "¡Copiado!",
+      "Cosmópolis — SP, Brasil": "Cosmópolis — SP, Brasil",
+      "Roleta 3D de projetos — arraste para girar, setas do teclado também funcionam": "Ruleta 3D de proyectos — arrastra para girar, las flechas del teclado también funcionan",
+      "Projeto anterior": "Proyecto anterior",
+      "Próximo projeto": "Proyecto siguiente",
+      "Escolher projeto": "Elegir proyecto"
+    },
+    zh: {
+      "Sobre": "关于", "Habilidades": "技能", "Projetos": "项目", "Contato": "联系",
+      "Navegação principal": "主导航",
+      "Apresentação do Jeremias": "Jeremias 的介绍",
+      "Jeremias Santana — Desenvolvedor Python, RPA e Automação de Processos": "Jeremias Santana — Python 开发者、RPA 与流程自动化",
+      "Portfólio pessoal": "个人作品集",
+      "Desenvolvedor Python": "Python 开发者",
+      "RPA e Automação de Processos": "RPA 与流程自动化",
+      "Transformo desafios operacionais em soluções automatizadas com Python e RPA. Crio scripts, robôs e sistemas web que economizam tempo e eliminam trabalho repetitivo.": "我用 Python 和 RPA 将运营挑战转化为自动化解决方案。我构建脚本、机器人和 Web 系统，节省时间并消除重复性工作。",
+      "Ver projetos →": "查看项目 →",
+      "Entrar em contato": "联系我",
+      "Inglês intermediário": "中级英语",
+      "Mova o cursor — a foto reage": "移动光标 — 照片会作出反应",
+      "Sobre mim": "关于我",
+      "Um resumo rápido de quem eu sou e do que eu faço.": "快速了解一下我是谁、我做什么。",
+      "O que eu faço": "我的工作",
+      "Sou desenvolvedor focado em Python, automação de processos (RPA) e automação de testes. Trabalho com produção assistida por IA — agentes de codificação, testes automatizados e revisão própria do código — para entregar mais rápido sem perder qualidade.": "我是一名专注于 Python、流程自动化 (RPA) 和测试自动化的开发者。我采用 AI 辅助的生产方式——编码智能体、自动化测试和自己的代码审查——更快地交付且不牺牲质量。",
+      "Hoje estudo Análise e Desenvolvimento de Sistemas na Estácio e desenvolvo projetos próprios, como o app de download de vídeos do Telegram.": "我目前在 Estácio 学习系统分析与开发，并开发自己的项目，例如 Telegram 视频下载应用。",
+      "Nome completo": "全名", "Área": "领域", "Cidade": "城市", "Formação": "教育",
+      "Python · RPA · Automação": "Python · RPA · 自动化",
+      "As ferramentas e tecnologias que uso no dia a dia. Passe o mouse sobre cada uma — ou toque nela — para ver o que é, o que eu sei fazer com ela e as ferramentas que uso.": "我日常使用的工具和技术。将鼠标悬停在每一项上——或点按它——查看它是什么、我能用它做什么以及我使用的工具。",
+      "Automação de Processos": "流程自动化",
+      "Automação de Testes": "测试自动化",
+      "O que eu sei fazer": "我能做什么",
+      "Ferramentas que uso": "我使用的工具",
+      "Minha linguagem principal: simples de ler, poderosa e presente em quase tudo que eu construo — de scripts rápidos a sistemas completos.": "我的主要语言：易读、强大，几乎出现在我构建的一切中——从快速脚本到完整的系统。",
+      "Criar scripts e robôs que executam tarefas sozinhos, coletar e tratar dados, ler e gerar arquivos e planilhas, integrar sistemas por API e montar o núcleo de apps e backends — como o baixador de vídeos do Telegram.": "创建可自行运行任务的脚本和机器人，收集和处理数据，读取和生成文件与电子表格，通过 API 集成系统，并构建应用和后端的核心——例如 Telegram 视频下载器。",
+      "Automação robótica de processos: robôs de software que imitam as ações de uma pessoa no computador — clicar, digitar, copiar e colar — só que sem parar e sem errar por cansaço.": "机器人流程自动化：模仿人在计算机上的操作的软件机器人——点击、输入、复制和粘贴——只是它们不会停下来，也不会因疲劳而出错。",
+      "Automatizar rotinas repetitivas em sites e sistemas: fazer login, preencher formulários, extrair dados de telas, baixar e organizar arquivos e executar fluxos completos de ponta a ponta.": "自动化网站和系统中的重复性日常工作：登录、填写表单、从屏幕提取数据、下载和整理文件，以及端到端运行完整流程。",
+      "BotCity · UiPath · Python com Playwright e Selenium": "BotCity · UiPath · Python 结合 Playwright 和 Selenium",
+      "É transformar uma tarefa manual e repetitiva do dia a dia em um fluxo automático que roda sozinho, do início ao fim.": "就是将日常手动、重复的任务转变为从头到尾自动运行的流程。",
+      "Mapear o processo como ele é feito hoje, encontrar os passos repetitivos e os gargalos, desenhar o fluxo automatizado, construir o robô ou script, tratar erros e exceções e entregar a rotina rodando sem intervenção manual.": "梳理当前流程的执行方式，找出重复步骤和瓶颈，设计自动化流程，构建机器人或脚本，处理错误和异常，并交付无需人工干预即可运行的日常工作。",
+      "Python · RPA (BotCity e UiPath) · APIs e webhooks · Excel · SQL": "Python · RPA（BotCity 和 UiPath）· API 和 webhook · Excel · SQL",
+      "Testes executados por código, não pela mão: o robô abre o site ou sistema, usa como um usuário de verdade e confere se tudo funciona.": "由代码而非手动运行的测试：机器人打开网站或系统，像真实用户一样使用它，并检查一切是否正常。",
+      "Criar testes que navegam, clicam, preenchem formulários e validam resultados, repetir a mesma checagem quantas vezes for preciso e encontrar erros antes que eles cheguem a quem usa o sistema.": "创建可浏览、点击、填写表单和验证结果的测试，尽可能多次重复同一检查，并在错误到达系统用户之前发现它们。",
+      "Framework de Python rápido e moderno para criar APIs e o backend de aplicações web — é ele que conecta a tela do usuário ao núcleo em Python.": "一个快速、现代的 Python 框架，用于创建 API 和 Web 应用后端——它将用户界面与 Python 核心连接起来。",
+      "Criar rotas e endpoints, receber e responder dados em JSON, ligar o front-end às minhas automações e servir aplicações web. É o backend do meu app de download de vídeos do Telegram, inclusive dentro do APK Android.": "创建路由和端点，接收和响应 JSON 数据，将前端与我的自动化连接起来，并提供 Web 应用。它是我 Telegram 视频下载应用的后端，包括 Android APK 内部。",
+      "O Git registra cada versão do código no meu computador; o GitHub guarda esse histórico online, onde meus projetos ficam salvos e publicados.": "Git 在我的计算机上记录代码的每个版本；GitHub 将该历史记录保存在线上，我的项目就保存在那里并发布。",
+      "Versionar projetos com commits e branches, subir e organizar repositórios, voltar a uma versão anterior quando algo quebra e publicar meu código — todos os meus projetos estão no GitHub.": "使用提交和分支对项目进行版本控制，上传和整理仓库，在出现问题时回到之前的版本，并发布我的代码——我的所有项目都在 GitHub 上。",
+      "Git no terminal · GitHub · GitHub Actions (build do APK) · VS Code": "终端中的 Git · GitHub · GitHub Actions（APK 构建）· VS Code",
+      "A dupla que constrói as páginas da web: o HTML monta a estrutura e o conteúdo, e o CSS dá o visual — layout, cores, fontes e responsividade.": "构建网页的组合：HTML 搭建结构和内容，CSS 提供外观——布局、颜色、字体和响应式设计。",
+      "Montar sites e portfólios completos do zero, como este site aqui e o portfólio do cliente Lucas Bressane, já preparados para funcionar bem no celular e no computador.": "从零开始构建完整的网站和作品集，例如这个网站和客户 Lucas Bressane 的作品集，并确保它们在手机和计算机上都能良好运行。",
+      "HTML5 · CSS3 · VS Code · Vercel e Netlify para publicar": "HTML5 · CSS3 · VS Code · Vercel 和 Netlify 发布",
+      "A planilha mais usada nas empresas — e uma das maiores fontes de trabalho manual repetitivo, por isso aparece tanto nas automações.": "公司中最常用的电子表格——也是重复性手动工作的主要来源之一，这就是它在自动化中经常出现的原因。",
+      "Organizar e tratar dados em tabelas, trabalhar com fórmulas e, principalmente, automatizar planilhas com Python: ler, preencher, consolidar e gerar relatórios sem abrir arquivo por arquivo na mão.": "在表格中整理和处理数据，使用公式，最重要的是用 Python 自动化电子表格：读取、填写、合并和生成报告，无需手动逐个打开文件。",
+      "Microsoft Excel · Python com openpyxl e pandas": "Microsoft Excel · Python 结合 openpyxl 和 pandas",
+      "Meus projetos públicos no GitHub, numa roleta 3D: arraste para girar, use as setas ou a roda do mouse. Quando ela para, a demonstração do projeto da frente começa a rodar.": "我在 GitHub 上的公开项目，放在一个 3D 轮盘中：拖动旋转，使用箭头或鼠标滚轮。当它停下来时，正面项目的演示就会开始运行。",
+      "Demonstração Ilustrativa": "演示说明",
+      "Ver Repositório": "查看仓库",
+      "Baixador de Vídeos do Telegram": "Telegram 视频下载器",
+      "CodeByJota — Site Pessoal": "CodeByJota — 个人网站",
+      "Portfólio — Lucas Bressane": "作品集 — Lucas Bressane",
+      "Automatizador de Pagamentos Internacionais": "国际支付自动化工具",
+      "Pacote Senha-Hash": "密码哈希包",
+      "Automatizador de E-mail": "电子邮件自动化工具",
+      "Procurador de Clima": "天气查询工具",
+      "Python · Bot de Telegram": "Python · Telegram 机器人",
+      "Site · HTML · CSS · JS": "网站 · HTML · CSS · JS",
+      "Python · Automação Web": "Python · Web 自动化",
+      "Python · Biblioteca": "Python · 库",
+      "Automação · E-mail": "自动化 · 电子邮件",
+      "Python · API de Clima": "Python · 天气 API",
+      "App que baixa vídeos de grupos do Telegram, com versão web e APK Android rodando o mesmo núcleo em Python (Telethon + FastAPI). Você indica o grupo — normal ou com tópicos — e o app cuida do resto.": "一款从 Telegram 群组下载视频的应用，提供 Web 版本和 Android APK，运行相同的 Python 核心（Telethon + FastAPI）。您只需指定群组——普通群组或带主题的群组——应用就会处理其余的事情。",
+      "Bot do Telegram em Python que trabalha direto na conversa: você manda um comando como o /ytvideo com o link, e ele baixa e devolve o vídeo na própria conversa, sem abrir nenhum site.": "一个用 Python 编写的 Telegram 机器人，直接在聊天中工作：您发送像 /ytvideo 这样的命令和链接，它就会下载并在聊天中返回视频，无需打开任何网站。",
+      "Meu site e portfólio, onde mostro meus projetos e serviços como desenvolvedor — HTML, CSS e JavaScript puros, com partículas, vidro líquido e esta roleta 3D. É este site aqui.": "我的网站和作品集，展示我作为开发者的项目和服务——纯 HTML、CSS 和 JavaScript，带有粒子、液态玻璃和这个 3D 轮盘。就是这个网站。",
+      "Site portfólio que construí para um cliente produtor audiovisual e fotógrafo, em HTML e CSS limpos, com paleta dark rock — trabalho voluntário que virou vitrine do trabalho dele.": "我为一位视听制作人和摄影师客户构建的作品集网站，使用简洁的 HTML 和 CSS，深色摇滚配色——这项志愿工作成为了他作品的展示窗口。",
+      "Robô em Python que automatiza o fluxo de pagamentos internacionais: lê a planilha, entra no portal, lança cada pagamento e confere os valores — sem ninguém repetir a rotina na mão.": "一个用 Python 编写的机器人，可自动化国际支付流程：读取电子表格、登录门户、录入每笔付款并核对金额——无需任何人手动重复这项日常工作。",
+      "Bot em Python que faz o teste de digitação do Monkey Type sozinho: lê as palavras que aparecem na tela e digita tudo com velocidade e precisão constantes, do início ao fim do teste.": "一个用 Python 编写的机器人，可自行完成 Monkey Type 打字测试：它读取屏幕上出现的单词，并以恒定的速度和准确度输入所有内容，从测试开始到结束。",
+      "Bot feito com BotCity que joga Cookie Clicker sozinho: clica no cookie sem parar, junta os pontos e compra os upgrades automaticamente sempre que dá.": "一个使用 BotCity 构建的机器人，可自行玩 Cookie Clicker：它不停地点击饼干，收集点数，并在可以时自动购买升级。",
+      "Biblioteca Python para trabalhar com senhas do jeito certo: gera hashes seguros com salt e verifica senhas contra o hash salvo, pronta para importar em qualquer projeto.": "一个以正确方式处理密码的 Python 库：它生成带盐的安全哈希，并根据保存的哈希验证密码，可随时导入到任何项目中。",
+      "Automatizador de e-mails simples: monta a mensagem uma vez e dispara para a lista inteira de contatos de forma automática, sem copiar e colar um por um.": "一个简单的电子邮件自动化工具：它构建一次消息，并自动将其发送到整个联系人列表，无需逐个复制和粘贴。",
+      "Ferramenta em Python que consulta o clima de qualquer cidade por API e mostra temperatura, condições e previsão direto no terminal.": "一个 Python 工具，通过 API 查询任何城市的天气，并在终端中直接显示温度、状况和预报。",
+      "Grupo do Telegram": "Telegram 群组",
+      "bot do app ativo": "应用机器人已启用",
+      "alguém baixa o vídeo da aula de hoje?": "有人能下载今天的课视频吗？",
+      "Baixando o vídeo do grupo…": "正在下载群组视频…",
+      "Pronto! 48,2 MB — salvo na pasta do app.": "完成！48.2 MB — 已保存到应用文件夹。",
+      "bot · online": "机器人 · 在线",
+      "Recebido! Baixando agora…": "已收到！正在下载…",
+      "Aqui está o seu vídeo — 12,4 MB.": "这是您的视频 — 12.4 MB。",
+      "Desenvolvedor Python — RPA e Automação": "Python 开发者 — RPA 与自动化",
+      "Lucas Bressane — Portfólio": "Lucas Bressane — 作品集",
+      "Trabalhos": "作品",
+      "> login no portal… ok": "> 登录门户…完成",
+      "> planilha lida: 24 pagamentos": "> 已读取电子表格：24 笔付款",
+      "> processando #001 → #024…": "> 正在处理 #001 → #024…",
+      "> câmbio aplicado e taxas conferidas": "> 已应用汇率并核对费用",
+      "> concluído: 24 pagamentos enviados": "> 完成：已发送 24 笔付款",
+      "o rápido rato roeu a roupa": "敏捷的老鼠啃了衣服",
+      "WPM 94 · precisão 98% · sem erros": "WPM 94 · 准确率 98% · 无错误",
+      "o bot lê a palavra na tela e digita sozinho": "机器人读取屏幕上的单词并自行输入",
+      "> comprando upgrade: Cursor ×10": "> 购买升级：Cursor ×10",
+      "> comprando upgrade: Grandma ×5": "> 购买升级：Grandma ×5",
+      "> senha recebida: ••••••••": "> 已收到密码：••••••••",
+      "> gerando hash seguro (salt + custo 12)…": "> 正在生成安全哈希（salt + 成本 12）…",
+      "> verificação da senha: OK": "> 密码验证：OK",
+      "> lista de contatos carregada: 38": "> 已加载联系人列表：38",
+      "> enviando 1/38… 19/38… 38/38": "> 正在发送 1/38… 19/38… 38/38",
+      "> concluído: 38 enviados, 0 erros": "> 完成：已发送 38，0 错误",
+      "> consultando a API de clima…": "> 正在查询天气 API…",
+      "> Cosmópolis — SP: 27°C, céu limpo": "> Cosmópolis — SP：27°C，晴空",
+      "> umidade 41% · vento 12 km/h": "> 湿度 41% · 风速 12 km/h",
+      "> previsão de amanhã: 29°C, sol": "> 明天预报：29°C，晴天",
+      "Vamos": "我们来",
+      "conversar?": "聊聊？",
+      "Se você tem um processo pra automatizar, um site pra tirar do papel ou uma vaga que encaixa no meu perfil, me chama.": "如果您有需要自动化的流程、想要实现的网站，或者有适合我的职位空缺，请联系我。",
+      "Gaveteiro de contatos": "联系抽屉柜",
+      "Instagram: @codebyjota (abre em nova aba)": "Instagram：@codebyjota（在新标签页中打开）",
+      "GitHub: @JeremiasSantana (abre em nova aba)": "GitHub：@JeremiasSantana（在新标签页中打开）",
+      "LinkedIn: Jeremias Santana (abre em nova aba)": "LinkedIn：Jeremias Santana（在新标签页中打开）",
+      "WhatsApp: +55 (71) 9 9292-9320 (abre em nova aba)": "WhatsApp：+55 (71) 9 9292-9320（在新标签页中打开）",
+      "E-mail: copiar jeremiassantana50@gmail.com": "电子邮件：复制 jeremiassantana50@gmail.com",
+      "E-mail": "电子邮件",
+      "Copiado!": "已复制！",
+      "Cosmópolis — SP, Brasil": "Cosmópolis — SP，巴西",
+      "Roleta 3D de projetos — arraste para girar, setas do teclado também funcionam": "3D 项目轮盘 — 拖动旋转，键盘箭头也可以",
+      "Projeto anterior": "上一个项目",
+      "Próximo projeto": "下一个项目",
+      "Escolher projeto": "选择项目"
+    },
+    hi: {
+      "Sobre": "परिचय", "Habilidades": "कौशल", "Projetos": "प्रोजेक्ट्स", "Contato": "संपर्क",
+      "Navegação principal": "मुख्य नेविगेशन",
+      "Apresentação do Jeremias": "Jeremias का परिचय",
+      "Jeremias Santana — Desenvolvedor Python, RPA e Automação de Processos": "Jeremias Santana — Python डेवलपर, RPA और प्रक्रिया स्वचालन",
+      "Portfólio pessoal": "व्यक्तिगत पोर्टफोलियो",
+      "Desenvolvedor Python": "Python डेवलपर",
+      "RPA e Automação de Processos": "RPA और प्रक्रिया स्वचालन",
+      "Transformo desafios operacionais em soluções automatizadas com Python e RPA. Crio scripts, robôs e sistemas web que economizam tempo e eliminam trabalho repetitivo.": "मैं Python और RPA से परिचालन चुनौतियों को स्वचालित समाधानों में बदलता हूँ। मैं स्क्रिप्ट, रोबोट और वेब सिस्टम बनाता हूँ जो समय बचाते हैं और दोहराव वाला काम खत्म करते हैं।",
+      "Ver projetos →": "प्रोजेक्ट्स देखें →",
+      "Entrar em contato": "संपर्क करें",
+      "Inglês intermediário": "मध्यम स्तर की अंग्रेज़ी",
+      "Mova o cursor — a foto reage": "कर्सर घुमाएँ — फ़ोटो प्रतिक्रिया देती है",
+      "Sobre mim": "मेरे बारे में",
+      "Um resumo rápido de quem eu sou e do que eu faço.": "मैं कौन हूँ और क्या करता हूँ, इसका एक संक्षिप्त सारांश।",
+      "O que eu faço": "मैं क्या करता हूँ",
+      "Sou desenvolvedor focado em Python, automação de processos (RPA) e automação de testes. Trabalho com produção assistida por IA — agentes de codificação, testes automatizados e revisão própria do código — para entregar mais rápido sem perder qualidade.": "मैं Python, प्रक्रिया स्वचालन (RPA) और परीक्षण स्वचालन पर केंद्रित डेवलपर हूँ। मैं AI-सहायता प्राप्त उत्पादन — कोडिंग एजेंट, स्वचालित परीक्षण और अपनी कोड समीक्षा — के साथ काम करता हूँ ताकि गुणवत्ता खोए बिना तेज़ी से डिलीवर कर सकूँ।",
+      "Hoje estudo Análise e Desenvolvimento de Sistemas na Estácio e desenvolvo projetos próprios, como o app de download de vídeos do Telegram.": "आज मैं Estácio में सिस्टम विश्लेषण और विकास की पढ़ाई कर रहा हूँ और अपने प्रोजेक्ट विकसित करता हूँ, जैसे Telegram वीडियो डाउनलोडर ऐप।",
+      "Nome completo": "पूरा नाम", "Área": "क्षेत्र", "Cidade": "शहर", "Formação": "शिक्षा",
+      "Python · RPA · Automação": "Python · RPA · स्वचालन",
+      "As ferramentas e tecnologias que uso no dia a dia. Passe o mouse sobre cada uma — ou toque nela — para ver o que é, o que eu sei fazer com ela e as ferramentas que uso.": "वे टूल और तकनीकें जो मैं रोज़ उपयोग करता हूँ। हर एक पर माउस ले जाएँ — या उसे टैप करें — यह देखने के लिए कि वह क्या है, मैं उससे क्या कर सकता हूँ और कौन से टूल उपयोग करता हूँ।",
+      "Automação de Processos": "प्रक्रिया स्वचालन",
+      "Automação de Testes": "परीक्षण स्वचालन",
+      "O que eu sei fazer": "मैं क्या कर सकता हूँ",
+      "Ferramentas que uso": "मैं जो टूल उपयोग करता हूँ",
+      "Minha linguagem principal: simples de ler, poderosa e presente em quase tudo que eu construo — de scripts rápidos a sistemas completos.": "मेरी मुख्य भाषा: पढ़ने में आसान, शक्तिशाली और लगभग हर चीज़ में मौजूद जो मैं बनाता हूँ — छोटे स्क्रिप्ट से लेकर पूरे सिस्टम तक।",
+      "Criar scripts e robôs que executam tarefas sozinhos, coletar e tratar dados, ler e gerar arquivos e planilhas, integrar sistemas por API e montar o núcleo de apps e backends — como o baixador de vídeos do Telegram.": "ऐसे स्क्रिप्ट और रोबोट बनाना जो काम अपने आप करें, डेटा इकट्ठा और प्रोसेस करना, फ़ाइलें और स्प्रेडशीट पढ़ना और बनाना, API से सिस्टम जोड़ना और ऐप्स व बैकएंड का कोर बनाना — जैसे Telegram वीडियो डाउनलोडर।",
+      "Automação robótica de processos: robôs de software que imitam as ações de uma pessoa no computador — clicar, digitar, copiar e colar — só que sem parar e sem errar por cansaço.": "रोबोटिक प्रक्रिया स्वचालन: सॉफ़्टवेयर रोबोट जो कंप्यूटर पर किसी व्यक्ति की क्रियाओं की नकल करते हैं — क्लिक करना, टाइप करना, कॉपी-पेस्ट — बस वे रुकते नहीं और थककर गलती नहीं करते।",
+      "Automatizar rotinas repetitivas em sites e sistemas: fazer login, preencher formulários, extrair dados de telas, baixar e organizar arquivos e executar fluxos completos de ponta a ponta.": "वेबसाइटों और सिस्टम में दोहराव वाले काम स्वचालित करना: लॉग इन करना, फ़ॉर्म भरना, स्क्रीन से डेटा निकालना, फ़ाइलें डाउनलोड और व्यवस्थित करना और पूरे फ़्लो को शुरू से अंत तक चलाना।",
+      "BotCity · UiPath · Python com Playwright e Selenium": "BotCity · UiPath · Playwright और Selenium के साथ Python",
+      "É transformar uma tarefa manual e repetitiva do dia a dia em um fluxo automático que roda sozinho, do início ao fim.": "यह रोज़ के मैन्युअल और दोहराव वाले काम को एक स्वचालित फ़्लो में बदलना है जो अपने आप, शुरू से अंत तक चलता है।",
+      "Mapear o processo como ele é feito hoje, encontrar os passos repetitivos e os gargalos, desenhar o fluxo automatizado, construir o robô ou script, tratar erros e exceções e entregar a rotina rodando sem intervenção manual.": "प्रक्रिया को आज जैसी है वैसी मैप करना, दोहराव वाले चरण और अड़चनें खोजना, स्वचालित फ़्लो डिज़ाइन करना, रोबोट या स्क्रिप्ट बनाना, त्रुटियाँ और अपवाद संभालना और बिना मैन्युअल हस्तक्षेप के चलती हुई प्रक्रिया सौंपना।",
+      "Python · RPA (BotCity e UiPath) · APIs e webhooks · Excel · SQL": "Python · RPA (BotCity और UiPath) · API और webhook · Excel · SQL",
+      "Testes executados por código, não pela mão: o robô abre o site ou sistema, usa como um usuário de verdade e confere se tudo funciona.": "कोड द्वारा चलाए जाने वाले परीक्षण, हाथ से नहीं: रोबोट वेबसाइट या सिस्टम खोलता है, असली उपयोगकर्ता की तरह उसका उपयोग करता है और जाँचता है कि सब कुछ काम करता है।",
+      "Criar testes que navegam, clicam, preenchem formulários e validam resultados, repetir a mesma checagem quantas vezes for preciso e encontrar erros antes que eles cheguem a quem usa o sistema.": "ऐसे परीक्षण बनाना जो नेविगेट करें, क्लिक करें, फ़ॉर्म भरें और परिणाम सत्यापित करें, उसी जाँच को जितनी बार ज़रूरत हो दोहराएँ और त्रुटियाँ सिस्टम उपयोगकर्ताओं तक पहुँचने से पहले खोजें।",
+      "Framework de Python rápido e moderno para criar APIs e o backend de aplicações web — é ele que conecta a tela do usuário ao núcleo em Python.": "API और वेब ऐप्लिकेशन का बैकएंड बनाने के लिए तेज़, आधुनिक Python फ़्रेमवर्क — यही उपयोगकर्ता की स्क्रीन को Python कोर से जोड़ता है।",
+      "Criar rotas e endpoints, receber e responder dados em JSON, ligar o front-end às minhas automações e servir aplicações web. É o backend do meu app de download de vídeos do Telegram, inclusive dentro do APK Android.": "रूट और एंडपॉइंट बनाना, JSON में डेटा प्राप्त करना और भेजना, फ़्रंट-एंड को मेरी स्वचालन प्रक्रियाओं से जोड़ना और वेब ऐप्लिकेशन सर्व करना। यह मेरे Telegram वीडियो डाउनलोडर ऐप का बैकएंड है, Android APK के अंदर भी।",
+      "O Git registra cada versão do código no meu computador; o GitHub guarda esse histórico online, onde meus projetos ficam salvos e publicados.": "Git मेरे कंप्यूटर पर कोड के हर संस्करण को रिकॉर्ड करता है; GitHub उस इतिहास को ऑनलाइन रखता है, जहाँ मेरे प्रोजेक्ट सहेजे और प्रकाशित होते हैं।",
+      "Versionar projetos com commits e branches, subir e organizar repositórios, voltar a uma versão anterior quando algo quebra e publicar meu código — todos os meus projetos estão no GitHub.": "कमिट और ब्रांच के साथ प्रोजेक्ट का संस्करण नियंत्रण करना, रिपॉज़िटरी अपलोड और व्यवस्थित करना, कुछ टूटने पर पिछले संस्करण पर वापस जाना और अपना कोड प्रकाशित करना — मेरे सभी प्रोजेक्ट GitHub पर हैं।",
+      "Git no terminal · GitHub · GitHub Actions (build do APK) · VS Code": "टर्मिनल में Git · GitHub · GitHub Actions (APK बिल्ड) · VS Code",
+      "A dupla que constrói as páginas da web: o HTML monta a estrutura e o conteúdo, e o CSS dá o visual — layout, cores, fontes e responsividade.": "वेब पेज बनाने वाली जोड़ी: HTML संरचना और सामग्री बनाता है, और CSS लुक देता है — लेआउट, रंग, फ़ॉन्ट और रिस्पॉन्सिवनेस।",
+      "Montar sites e portfólios completos do zero, como este site aqui e o portfólio do cliente Lucas Bressane, já preparados para funcionar bem no celular e no computador.": "शुरू से पूरे वेबसाइट और पोर्टफोलियो बनाना, जैसे यह साइट और क्लाइंट Lucas Bressane का पोर्टफोलियो, जो मोबाइल और कंप्यूटर दोनों पर अच्छी तरह काम करने के लिए तैयार हैं।",
+      "HTML5 · CSS3 · VS Code · Vercel e Netlify para publicar": "HTML5 · CSS3 · VS Code · प्रकाशित करने के लिए Vercel और Netlify",
+      "A planilha mais usada nas empresas — e uma das maiores fontes de trabalho manual repetitivo, por isso aparece tanto nas automações.": "कंपनियों में सबसे ज़्यादा इस्तेमाल होने वाली स्प्रेडशीट — और दोहराव वाले मैन्युअल काम के सबसे बड़े स्रोतों में से एक, इसलिए यह स्वचालन में इतनी बार आती है।",
+      "Organizar e tratar dados em tabelas, trabalhar com fórmulas e, principalmente, automatizar planilhas com Python: ler, preencher, consolidar e gerar relatórios sem abrir arquivo por arquivo na mão.": "तालिकाओं में डेटा व्यवस्थित और प्रोसेस करना, फ़ॉर्मूलों के साथ काम करना और, सबसे महत्वपूर्ण, Python से स्प्रेडशीट स्वचालित करना: हाथ से फ़ाइल-दर-फ़ाइल खोले बिना पढ़ना, भरना, समेकित करना और रिपोर्ट बनाना।",
+      "Microsoft Excel · Python com openpyxl e pandas": "Microsoft Excel · openpyxl और pandas के साथ Python",
+      "Meus projetos públicos no GitHub, numa roleta 3D: arraste para girar, use as setas ou a roda do mouse. Quando ela para, a demonstração do projeto da frente começa a rodar.": "GitHub पर मेरे सार्वजनिक प्रोजेक्ट, एक 3D रूलेट में: घुमाने के लिए खींचें, तीर या माउस व्हील का उपयोग करें। जब यह रुकता है, तो सामने वाले प्रोजेक्ट का डेमो चलने लगता है।",
+      "Demonstração Ilustrativa": "उदाहरणात्मक डेमो",
+      "Ver Repositório": "रिपॉज़िटरी देखें",
+      "Baixador de Vídeos do Telegram": "Telegram वीडियो डाउनलोडर",
+      "CodeByJota — Site Pessoal": "CodeByJota — व्यक्तिगत वेबसाइट",
+      "Portfólio — Lucas Bressane": "पोर्टफोलियो — Lucas Bressane",
+      "Automatizador de Pagamentos Internacionais": "अंतरराष्ट्रीय भुगतान स्वचालक",
+      "Pacote Senha-Hash": "पासवर्ड-हैश पैकेज",
+      "Automatizador de E-mail": "ईमेल स्वचालक",
+      "Procurador de Clima": "मौसम खोजक",
+      "Python · Bot de Telegram": "Python · Telegram बॉट",
+      "Site · HTML · CSS · JS": "वेबसाइट · HTML · CSS · JS",
+      "Python · Automação Web": "Python · वेब स्वचालन",
+      "Python · Biblioteca": "Python · लाइब्रेरी",
+      "Automação · E-mail": "स्वचालन · ईमेल",
+      "Python · API de Clima": "Python · मौसम API",
+      "App que baixa vídeos de grupos do Telegram, com versão web e APK Android rodando o mesmo núcleo em Python (Telethon + FastAPI). Você indica o grupo — normal ou com tópicos — e o app cuida do resto.": "एक ऐप जो Telegram ग्रुप से वीडियो डाउनलोड करता है, जिसका वेब संस्करण और Android APK एक ही Python कोर (Telethon + FastAPI) चलाते हैं। आप ग्रुप बताते हैं — सामान्य या टॉपिक वाला — और ऐप बाकी काम संभालता है।",
+      "Bot do Telegram em Python que trabalha direto na conversa: você manda um comando como o /ytvideo com o link, e ele baixa e devolve o vídeo na própria conversa, sem abrir nenhum site.": "Python में एक Telegram बॉट जो सीधे चैट में काम करता है: आप लिंक के साथ /ytvideo जैसा कमांड भेजते हैं, और यह वीडियो डाउनलोड करके उसी चैट में लौटा देता है, बिना कोई वेबसाइट खोले।",
+      "Meu site e portfólio, onde mostro meus projetos e serviços como desenvolvedor — HTML, CSS e JavaScript puros, com partículas, vidro líquido e esta roleta 3D. É este site aqui.": "मेरी वेबसाइट और पोर्टफोलियो, जहाँ मैं डेवलपर के रूप में अपने प्रोजेक्ट और सेवाएँ दिखाता हूँ — शुद्ध HTML, CSS और JavaScript, कणों, लिक्विड ग्लास और इस 3D रूलेट के साथ। यह यही साइट है।",
+      "Site portfólio que construí para um cliente produtor audiovisual e fotógrafo, em HTML e CSS limpos, com paleta dark rock — trabalho voluntário que virou vitrine do trabalho dele.": "एक पोर्टफोलियो वेबसाइट जो मैंने एक ऑडियोविज़ुअल निर्माता और फ़ोटोग्राफ़र क्लाइंट के लिए बनाई, साफ़ HTML और CSS में, डार्क रॉक पैलेट के साथ — स्वैच्छिक काम जो उनके काम की प्रदर्शनी बन गया।",
+      "Robô em Python que automatiza o fluxo de pagamentos internacionais: lê a planilha, entra no portal, lança cada pagamento e confere os valores — sem ninguém repetir a rotina na mão.": "Python में एक रोबोट जो अंतरराष्ट्रीय भुगतान प्रवाह को स्वचालित करता है: यह स्प्रेडशीट पढ़ता है, पोर्टल में लॉग इन करता है, हर भुगतान दर्ज करता है और राशि जाँचता है — बिना किसी को यह काम हाथ से दोहराने के।",
+      "Bot em Python que faz o teste de digitação do Monkey Type sozinho: lê as palavras que aparecem na tela e digita tudo com velocidade e precisão constantes, do início ao fim do teste.": "Python में एक बॉट जो Monkey Type टाइपिंग टेस्ट अपने आप करता है: यह स्क्रीन पर आने वाले शब्दों को पढ़ता है और परीक्षण की शुरुआत से अंत तक स्थिर गति और सटीकता से सब कुछ टाइप करता है।",
+      "Bot feito com BotCity que joga Cookie Clicker sozinho: clica no cookie sem parar, junta os pontos e compra os upgrades automaticamente sempre que dá.": "BotCity से बना एक बॉट जो Cookie Clicker अपने आप खेलता है: यह बिना रुके कुकी पर क्लिक करता है, अंक इकट्ठा करता है और जब भी संभव हो अपग्रेड अपने आप खरीदता है।",
+      "Biblioteca Python para trabalhar com senhas do jeito certo: gera hashes seguros com salt e verifica senhas contra o hash salvo, pronta para importar em qualquer projeto.": "पासवर्ड को सही तरीके से संभालने के लिए एक Python लाइब्रेरी: यह सॉल्ट के साथ सुरक्षित हैश बनाता है और सहेजे गए हैश के विरुद्ध पासवर्ड सत्यापित करता है, किसी भी प्रोजेक्ट में आयात करने के लिए तैयार।",
+      "Automatizador de e-mails simples: monta a mensagem uma vez e dispara para a lista inteira de contatos de forma automática, sem copiar e colar um por um.": "एक सरल ईमेल स्वचालक: यह संदेश एक बार बनाता है और पूरी संपर्क सूची को अपने आप भेज देता है, एक-एक करके कॉपी-पेस्ट किए बिना।",
+      "Ferramenta em Python que consulta o clima de qualquer cidade por API e mostra temperatura, condições e previsão direto no terminal.": "एक Python टूल जो API के ज़रिए किसी भी शहर का मौसम जाँचता है और तापमान, स्थितियाँ और पूर्वानुमान सीधे टर्मिनल में दिखाता है।",
+      "Grupo do Telegram": "Telegram ग्रुप",
+      "bot do app ativo": "ऐप बॉट सक्रिय",
+      "alguém baixa o vídeo da aula de hoje?": "क्या कोई आज की कक्षा का वीडियो डाउनलोड कर सकता है?",
+      "Baixando o vídeo do grupo…": "ग्रुप का वीडियो डाउनलोड हो रहा है…",
+      "Pronto! 48,2 MB — salvo na pasta do app.": "हो गया! 48.2 MB — ऐप फ़ोल्डर में सहेजा गया।",
+      "bot · online": "बॉट · ऑनलाइन",
+      "Recebido! Baixando agora…": "मिल गया! अभी डाउनलोड हो रहा है…",
+      "Aqui está o seu vídeo — 12,4 MB.": "यह रहा आपका वीडियो — 12.4 MB।",
+      "Desenvolvedor Python — RPA e Automação": "Python डेवलपर — RPA और स्वचालन",
+      "Lucas Bressane — Portfólio": "Lucas Bressane — पोर्टफोलियो",
+      "Trabalhos": "कार्य",
+      "> login no portal… ok": "> पोर्टल में लॉग इन… हो गया",
+      "> planilha lida: 24 pagamentos": "> स्प्रेडशीट पढ़ी गई: 24 भुगतान",
+      "> processando #001 → #024…": "> प्रोसेस हो रहा है #001 → #024…",
+      "> câmbio aplicado e taxas conferidas": "> विनिमय दर लागू और शुल्क जाँचे गए",
+      "> concluído: 24 pagamentos enviados": "> पूर्ण: 24 भुगतान भेजे गए",
+      "o rápido rato roeu a roupa": "तेज़ चूहे ने कपड़े कुतर दिए",
+      "WPM 94 · precisão 98% · sem erros": "WPM 94 · सटीकता 98% · कोई त्रुटि नहीं",
+      "o bot lê a palavra na tela e digita sozinho": "बॉट स्क्रीन पर शब्द पढ़ता है और अपने आप टाइप करता है",
+      "> comprando upgrade: Cursor ×10": "> अपग्रेड खरीद रहा है: Cursor ×10",
+      "> comprando upgrade: Grandma ×5": "> अपग्रेड खरीद रहा है: Grandma ×5",
+      "> senha recebida: ••••••••": "> पासवर्ड प्राप्त हुआ: ••••••••",
+      "> gerando hash seguro (salt + custo 12)…": "> सुरक्षित हैश बन रहा है (salt + लागत 12)…",
+      "> verificação da senha: OK": "> पासवर्ड सत्यापन: OK",
+      "> lista de contatos carregada: 38": "> संपर्क सूची लोड हुई: 38",
+      "> enviando 1/38… 19/38… 38/38": "> भेजा जा रहा है 1/38… 19/38… 38/38",
+      "> concluído: 38 enviados, 0 erros": "> पूर्ण: 38 भेजे गए, 0 त्रुटियाँ",
+      "> consultando a API de clima…": "> मौसम API से जाँच हो रही है…",
+      "> Cosmópolis — SP: 27°C, céu limpo": "> Cosmópolis — SP: 27°C, साफ़ आसमान",
+      "> umidade 41% · vento 12 km/h": "> नमी 41% · हवा 12 km/h",
+      "> previsão de amanhã: 29°C, sol": "> कल का पूर्वानुमान: 29°C, धूप",
+      "Vamos": "आइए",
+      "conversar?": "बात करें?",
+      "Se você tem um processo pra automatizar, um site pra tirar do papel ou uma vaga que encaixa no meu perfil, me chama.": "अगर आपके पास स्वचालित करने के लिए कोई प्रक्रिया है, कोई वेबसाइट बनवानी है या मेरे प्रोफ़ाइल से मेल खाने वाली कोई नौकरी है, तो मुझसे संपर्क करें।",
+      "Gaveteiro de contatos": "संपर्क दराज़ कैबिनेट",
+      "Instagram: @codebyjota (abre em nova aba)": "Instagram: @codebyjota (नए टैब में खुलता है)",
+      "GitHub: @JeremiasSantana (abre em nova aba)": "GitHub: @JeremiasSantana (नए टैब में खुलता है)",
+      "LinkedIn: Jeremias Santana (abre em nova aba)": "LinkedIn: Jeremias Santana (नए टैब में खुलता है)",
+      "WhatsApp: +55 (71) 9 9292-9320 (abre em nova aba)": "WhatsApp: +55 (71) 9 9292-9320 (नए टैब में खुलता है)",
+      "E-mail: copiar jeremiassantana50@gmail.com": "ईमेल: jeremiassantana50@gmail.com कॉपी करें",
+      "E-mail": "ईमेल",
+      "Copiado!": "कॉपी हो गया!",
+      "Cosmópolis — SP, Brasil": "Cosmópolis — SP, ब्राज़ील",
+      "Roleta 3D de projetos — arraste para girar, setas do teclado também funcionam": "3D प्रोजेक्ट रूलेट — घुमाने के लिए खींचें, कीबोर्ड तीर भी काम करते हैं",
+      "Projeto anterior": "पिछला प्रोजेक्ट",
+      "Próximo projeto": "अगला प्रोजेक्ट",
+      "Escolher projeto": "प्रोजेक्ट चुनें"
+    }
+  };
+  var HTML_LANG = { pt: "pt-BR", en: "en", es: "es", zh: "zh-CN", hi: "hi" };
+  var DOC_TITLE = {
+    pt: "Jeremias — Desenvolvedor Python & Automação",
+    en: "Jeremias — Python Developer & Automation",
+    es: "Jeremias — Desarrollador Python y Automatización",
+    zh: "Jeremias — Python 开发者与自动化",
+    hi: "Jeremias — Python डेवलपर और स्वचालन"
+  };
+  var STATUS_TEXT = {
+    pt: "Restaurando o português…",
+    en: "Translating page…",
+    es: "Traduciendo la página…",
+    zh: "正在翻译页面…",
+    hi: "पेज का अनुवाद हो रहा है…"
+  };
+  var DOT_LABEL = {
+    en: "Go to project $1 of $2",
+    es: "Ir al proyecto $1 de $2",
+    zh: "转到第 $1 个项目，共 $2 个",
+    hi: "प्रोजेक्ट $1 / $2 पर जाएँ"
+  };
+
+  var btn = document.getElementById('translatorBtn');
+  var menu = document.getElementById('translatorMenu');
+  var wrap = document.getElementById('translator');
+  var overlay = document.getElementById('translateOverlay');
+  var statusEl = document.getElementById('translateStatus');
+  if(!btn || !menu || !overlay) return;
+  var currentLang = 'pt';
+  var busy = false;
+
+  /* ---------- coleta de textos (originais guardados) ---------- */
+  function isExcluded(node){
+    var el = node.parentElement;
+    while(el){
+      if(el.hasAttribute && el.hasAttribute('data-notranslate')) return true;
+      var tag = el.tagName;
+      if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG') return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  var textNodes = [];
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: function(node){
+      if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      if(isExcluded(node)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  var n;
+  while((n = walker.nextNode())) textNodes.push({ node: n, orig: n.nodeValue });
+  var attrNodes = [];
+  Array.prototype.forEach.call(document.querySelectorAll('[aria-label]'), function(el){
+    if(el.closest('[data-notranslate]')) return;
+    attrNodes.push({ el: el, orig: el.getAttribute('aria-label') });
+  });
+
+  function translateValue(dict, value){
+    var lead = value.match(/^\s*/)[0];
+    var trail = value.match(/\s*$/)[0];
+    var key = value.trim();
+    if(dict && Object.prototype.hasOwnProperty.call(dict, key)) return lead + dict[key] + trail;
+    return value;
+  }
+  function translateAttr(lang, value){
+    var dict = I18N[lang];
+    if(dict && Object.prototype.hasOwnProperty.call(dict, value)) return dict[value];
+    var m = value.match(/^Ir para o projeto (\d+) de (\d+)$/);
+    if(m && DOT_LABEL[lang]) return DOT_LABEL[lang].replace('$1', m[1]).replace('$2', m[2]);
+    return value;
+  }
+
+  /* ---------- cartão de habilidade (preenchido por JS no hover) ---------- */
+  var tipIds = ['skillTipTitle', 'skillTipWhat', 'skillTipDo', 'skillTipTools'];
+  var tipBusy = false;
+  function translateTip(){
+    if(currentLang === 'pt' || tipBusy) return;
+    var dict = I18N[currentLang];
+    if(!dict) return;
+    tipBusy = true;
+    tipIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.textContent && dict[el.textContent]) el.textContent = dict[el.textContent];
+    });
+    tipBusy = false;
+  }
+  var tipEl = document.getElementById('skillTip');
+  if(tipEl && 'MutationObserver' in window){
+    var tipObserver = new MutationObserver(function(){ translateTip(); });
+    tipObserver.observe(tipEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------- aplicar a língua ---------- */
+  function applyLang(lang){
+    var dict = I18N[lang] || null;
+    textNodes.forEach(function(item){
+      item.node.nodeValue = (lang === 'pt' || !dict) ? item.orig : translateValue(dict, item.orig);
+    });
+    attrNodes.forEach(function(item){
+      item.el.setAttribute('aria-label', (lang === 'pt') ? item.orig : translateAttr(lang, item.orig));
+    });
+    /* Título digitado: os nós dele são recriados pela máquina de
+       escrever, então as duas linhas são acertadas direto no elemento. */
+    var line1 = document.getElementById('typeLine1');
+    var line2 = document.getElementById('typeLine2');
+    if(line1) line1.textContent = (lang === 'pt' || !dict) ? 'Desenvolvedor Python' : (dict['Desenvolvedor Python'] || line1.textContent);
+    if(line2) line2.textContent = (lang === 'pt' || !dict) ? 'RPA e Automação de Processos' : (dict['RPA e Automação de Processos'] || line2.textContent);
+    document.documentElement.lang = HTML_LANG[lang] || 'pt-BR';
+    document.title = DOC_TITLE[lang] || DOC_TITLE.pt;
+    currentLang = lang;
+    Array.prototype.forEach.call(menu.querySelectorAll('.lang-option'), function(opt){
+      var on = opt.getAttribute('data-lang') === lang;
+      opt.classList.toggle('is-active', on);
+      opt.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    translateTip();
+  }
+
+  function setLang(lang){
+    closeMenu();
+    if(busy || lang === currentLang) return;
+    busy = true;
+    statusEl.textContent = STATUS_TEXT[lang] || STATUS_TEXT.pt;
+    overlay.hidden = false; // véu no ar: página inteira desfocada
+    setTimeout(function(){
+      applyLang(lang);
+      setTimeout(function(){
+        overlay.hidden = true; // tradução já aplicada: tira o desfoque
+        busy = false;
+      }, 380);
+    }, 520);
+  }
+
+  /* ---------- abrir / fechar o menu ---------- */
+  function openMenu(){
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  }
+  function closeMenu(){
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(menu.hidden) openMenu(); else closeMenu();
+  });
+  menu.addEventListener('click', function(e){ e.stopPropagation(); });
+  Array.prototype.forEach.call(menu.querySelectorAll('.lang-option'), function(opt){
+    opt.addEventListener('click', function(){ setLang(opt.getAttribute('data-lang')); });
+  });
+  document.addEventListener('click', function(e){
+    if(!menu.hidden && wrap && !wrap.contains(e.target)) closeMenu();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !menu.hidden){ closeMenu(); btn.focus(); }
+  });
 })();
 </script>
 
