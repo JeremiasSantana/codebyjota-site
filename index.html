@@ -42,11 +42,31 @@
   body{
     margin:0;
     font-family:"Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background:var(--bg);
-    color:var(--ink);
+    background:#000000;
+    color:#f4f6ee;
     line-height:1.6;
     -webkit-font-smoothing:antialiased;
+    position:relative;
   }
+  /* Ambient marquee behind everything */
+  .ambient-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#000000;display:flex;flex-direction:column;justify-content:space-evenly;padding:90px 0 20px}
+  .marquee-row{overflow:hidden;width:100%;white-space:nowrap;opacity:1}
+  .marquee-track{display:inline-flex;gap:18px;padding-right:18px;will-change:transform;animation:marqueeLeft 52s linear infinite}
+  .marquee-row.reverse .marquee-track{animation-name:marqueeRight}
+  .marquee-row:nth-child(2) .marquee-track{animation-duration:58s}
+  .marquee-row:nth-child(3) .marquee-track{animation-duration:48s}
+  .marquee-row:nth-child(4) .marquee-track{animation-duration:62s}
+  .marquee-row:nth-child(5) .marquee-track{animation-duration:55s}
+  @keyframes marqueeLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  @keyframes marqueeRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+  .tech-badge{display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 10px;border-radius:999px;background:rgba(16,18,26,0.7);border:1px solid rgba(203,213,225,0.18);color:#CBD5E1;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.02em;opacity:.30;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);will-change:transform,opacity;flex-shrink:0}
+  .tech-badge svg{width:20px;height:20px;flex-shrink:0;color:#CBD5E1}
+  .tech-badge svg *{vector-effect:non-scaling-stroke}
+  header,main,footer{position:relative;z-index:10}
+  main section{background:transparent !important}
+  #sobre,#habilidades,#projetos,#contato{background:transparent !important}
+  .section-head h2{color:#FFFFFF;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .section-head p{color:#E5E7EB;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
   ::selection{background:var(--neon);color:#0b0e02}
   a{color:inherit}
   button, a.btn, nav a{min-height:44px}
@@ -57,10 +77,14 @@
   /* Header */
   header{
     position:sticky;top:0;z-index:30;
-    background:color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
+    background:rgba(0,0,0,0.72);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(168,85,247,0.22);
   }
+  header nav a{color:rgba(226,232,240,.85)}
+  header nav a:hover{color:#fff;background:rgba(168,85,247,.18)}
+  footer{color:rgba(226,232,240,.65)}
+  .footer-inner{border-top-color:rgba(168,85,247,.25)}
   .header-inner{
     display:flex;align-items:center;justify-content:flex-end;gap:16px;
     min-height:68px;
@@ -189,7 +213,7 @@
       linear-gradient(to right, rgba(5,6,4,.88) 0%, rgba(5,6,4,.62) 38%, rgba(5,6,4,0) 68%),
       linear-gradient(to top, #050604 0%, transparent 22%);
   }
-  .hero-content{position:relative;z-index:5;width:100%;padding:72px 20px 84px}
+  .hero-content{position:relative;z-index:10;width:100%;padding:72px 20px 84px}
   .eyebrow{
     display:inline-flex;align-items:center;gap:8px;
     font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
@@ -232,7 +256,7 @@
   .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;color:rgba(245,247,239,.66);font-size:14px;font-weight:600}
   .meta b{color:#fff}
   .hero-hint{
-    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;
     font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em;
     color:rgba(255,255,255,.85);
     background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
@@ -249,39 +273,69 @@
   .section-head p{color:var(--muted);margin:6px 0 0;max-width:62ch}
 
   .about{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  /* === True See-Through 3D Refractive Liquid Glass — Neon Purple + Neon Green === */
   .panel{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    background:rgba(12,10,18,0.42);
+    -webkit-backdrop-filter:blur(12px) saturate(155%);
+    backdrop-filter:blur(12px) saturate(155%);
+    border:1px solid rgba(168,85,247,0.60);border-radius:var(--radius);padding:22px;
+    box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65);
+    position:relative;overflow:hidden;isolation:isolate;color:#fff;
+    transition:border-color .3s ease, box-shadow .3s ease;
   }
-  .panel h3{margin:0 0 8px;font-size:17px}
-  .panel p{margin:0;color:var(--muted);font-size:15px}
-  .facts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-  .facts li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .panel:hover{border-color:#C084FC;box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65), 0 0 22px rgba(168,85,247,0.28)}
+  /* No solid diffuser blocker — text-shadow protects contrast instead */
+  .panel::before,.project::before{content:none !important;display:none !important}
+  .liquid-canvas{
+    position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+    filter:blur(24px);opacity:0.18;transition:opacity .45s ease;
+  }
+  .panel:hover .liquid-canvas,.panel.is-near .liquid-canvas{opacity:0.30}
+  .panel > *:not(.liquid-canvas),.project > *{position:relative;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .panel h3{margin:0 0 8px;font-size:17px;color:#FFFFFF;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .panel p{margin:0;color:#E5E7EB;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .facts{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative;z-index:2}
+  .facts li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(168,85,247,0.28);font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
   .facts li:last-child{border-bottom:0;padding-bottom:0}
   .facts li:first-child{padding-top:0}
-  .facts span{color:var(--muted);font-weight:600}
-  .facts strong{text-align:right}
+  .facts span{color:rgba(226,232,240,0.78);font-weight:600}
+  .facts strong{text-align:right;color:#FFFFFF}
 
   .skills{display:flex;flex-wrap:wrap;gap:10px}
   .skill{
-    background:var(--surface);border:1px solid var(--line);
+    background:rgba(16,18,26,0.72);border:1px solid rgba(168,85,247,0.35);color:#E2E8F0;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;
-    display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;text-shadow:0 1px 4px rgba(0,0,0,.9);
   }
-  .skill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 0 1.5px var(--ink)}
+  .skill::before{content:"";width:8px;height:8px;border-radius:50%;background:#39FF14;box-shadow:0 0 8px rgba(57,255,20,.8)}
 
   .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .project{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+    background:rgba(12,10,18,0.42);
+    -webkit-backdrop-filter:blur(12px) saturate(155%);
+    backdrop-filter:blur(12px) saturate(155%);
+    border:1px solid rgba(168,85,247,0.60);border-radius:var(--radius);padding:20px;
+    box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65);
+    position:relative;overflow:hidden;isolation:isolate;color:#fff;
     display:flex;flex-direction:column;gap:10px;
+    --mx:50%;--my:50%;--spot:0;
+    transition:border-color .3s ease, box-shadow .3s ease;
   }
+  .project::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+    background:radial-gradient(280px circle at var(--mx) var(--my), rgba(168,85,247,0.28), rgba(57,255,20,0.14) 42%, transparent 68%);
+    opacity:var(--spot);transition:opacity .35s ease;
+  }
+  .project:hover{--spot:1;border-color:#C084FC;box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65), 0 0 22px rgba(168,85,247,0.28)}
   .project .tag{
     align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    background:var(--chip);padding:6px 9px;border-radius:999px;color:var(--muted);
+    background:rgba(255,255,255,0.09);border:1px solid rgba(168,85,247,0.35);padding:6px 9px;border-radius:999px;color:#E5E7EB;text-shadow:0 1px 4px rgba(0,0,0,0.92);
   }
-  .project h3{margin:0;font-size:17px;line-height:1.25}
-  .project p{margin:0;color:var(--muted);font-size:14px;flex:1}
-  .project a{font-weight:700;font-size:14px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
-  .project a:hover{text-decoration:underline}
+  .project h3{margin:0;font-size:17px;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .project p{margin:0;color:#E5E7EB;font-size:14px;flex:1;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .project a{font-weight:700;font-size:14px;color:#C084FC;text-decoration:none;display:inline-flex;align-items:center;min-height:36px;text-shadow:0 1px 4px rgba(0,0,0,0.92)}
+  .project a:hover{text-decoration:underline;color:#39FF14}
 
   .contact{
     background:#0a0b06;color:#f5f7ef;border-radius:20px;padding:28px;
@@ -323,45 +377,87 @@
      rodando em qualquer máquina/navegador, sem exceção. Máquinas com o
      ajuste de "reduzir animações" do sistema ligado desligavam tudo. */
 
-  /* ============ ENTRADA EM POEIRA (particle disintegration) ============
-     Ao iniciar, tudo — menos o título da máquina de escrever — nasce de
-     uma nuvem de poeira que varre a tela da ponta esquerda até a foto.
-     A classe .dust-on (posta por um script no <head>, antes da pintura)
-     esconde as peças; o script da poeira revela cada uma conforme a
-     frente de poeira passa e, no fim, limpa todos os estilos inline. */
-  html.dust-on header,
-  html.dust-on .hero-contours,
-  html.dust-on .blob,
-  html.dust-on .hero-name,
-  html.dust-on .hero-photo,
-  html.dust-on .hero-sheen,
-  html.dust-on .hero-veil,
-  html.dust-on .eyebrow,
-  html.dust-on .lead,
-  html.dust-on .actions,
-  html.dust-on .meta,
-  html.dust-on .hero-hint,
-  html.dust-on main section:not(.hero) .section-head,
-  html.dust-on main section:not(.hero) .panel,
-  html.dust-on main section:not(.hero) .skill,
-  html.dust-on main section:not(.hero) .project,
-  html.dust-on main section:not(.hero) .contact,
-  html.dust-on .footer-inner{opacity:0}
+  /* ============ ENTRADA EM POEIRA DA FOTO (efeito do v11) ============
+     Só a FOTO do hero nasce escondida (classe .photo-dust no <html>,
+     posta por um script no <head>, antes da pintura): o script da
+     poeira a forma com grãos quadrados nas cores reais da foto,
+     voando da esquerda e pousando a partir do ombro. Uma trava de
+     segurança devolve a foto em 5s aconteça o que acontecer. */
+  html.photo-dust .hero-photo{opacity:0}
   #dustCanvas{
     position:fixed;inset:0;z-index:80;pointer-events:none;
   }
+
+  /* ============ ENTRADA — PARTICLE DISINTEGRATION (fora do hero) ============
+     Estado inicial da entrada por desintegração de partículas dos
+     elementos fora do hero (header, textos do hero, títulos de seção,
+     painéis, habilidades, projetos, contato e rodapé). A classe
+     .pdx-boot entra no <html> por um script no <head>, antes da primeira
+     pintura: os elementos nascem escondidos atrás de um recorte que
+     cobre tudo a partir da esquerda. O script de entrada (fim do body)
+     anima o recorte da esquerda pra direita com poeira de partículas
+     por cima, e um failsafe remove a classe em 4s mesmo se algo falhar
+     — o conteúdo nunca fica preso invisível. O título da máquina de
+     escrever (.role) e a foto do hero NÃO entram aqui: ficam fora. */
+  html.pdx-boot header,
+  html.pdx-boot .hero-content .eyebrow,
+  html.pdx-boot .hero-content .lead,
+  html.pdx-boot .hero-content .actions,
+  html.pdx-boot .hero-content .meta,
+  html.pdx-boot .section-head,
+  html.pdx-boot .panel,
+  html.pdx-boot .skill,
+  html.pdx-boot .project,
+  html.pdx-boot .contact,
+  html.pdx-boot footer .footer-inner{
+    opacity:0;
+    clip-path:inset(0 100% 0 0);
+    -webkit-clip-path:inset(0 100% 0 0);
+  }
+  /* Canvas da poeira da entrada: tela cheia, acima de tudo, 100%
+     transparente (só clearRect) e sem capturar cliques. */
+  #pdxCanvas{
+    position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;
+  }
 </style>
 <script>
-/* Esconde as peças do efeito de poeira antes da primeira pintura e arma
-   uma trava de segurança: se o script da poeira não rodar por qualquer
-   motivo, tudo reaparece sozinho em 5s — a página nunca fica escondida. */
-document.documentElement.classList.add('dust-on');
-window.__dustSafety = setTimeout(function(){
-  document.documentElement.classList.remove('dust-on');
-}, 5000);
+  /* Entrada por partículas: marca o <html> antes da pintura e agenda o
+     failsafe que devolve a visibilidade em 4s aconteça o que acontecer. */
+  document.documentElement.classList.add('pdx-boot');
+  window.__pdxFailsafe = setTimeout(function(){
+    document.documentElement.classList.remove('pdx-boot');
+  }, 4000);
+  /* Poeira da foto (v11): a foto nasce escondida e se forma pelos grãos;
+     se o script da poeira falhar, ela reaparece sozinha em 5s. */
+  document.documentElement.classList.add('photo-dust');
+  window.__photoDustSafety = setTimeout(function(){
+    document.documentElement.classList.remove('photo-dust');
+  }, 5000);
 </script>
 </head>
 <body>
+<div class="ambient-bg" aria-hidden="true">
+  <div class="marquee-row"><div class="marquee-track">
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-9 5"/></svg>Git</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4c-2 0-3 1.5-3 4v4c0 2 1 3 3 3h3V8c0-1 .5-2 2-2h5"/><path d="M16 20c2 0 3-1.5 3-4v-4c0-2-1-3-3-3h-3v7c0 1-.5 2-2 2H6"/><circle cx="9" cy="8" r=".8" fill="currentColor"/><circle cx="15" cy="16" r=".8" fill="currentColor"/></svg>Python</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-1.5 16L12 22l-6.5-2L4 4Z"/><path d="M8 9h8M8 13h5"/></svg>HTML</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg>API / Webhook</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="7" rx="4" ry="3"/><path d="M8 10v6c0 3 8 3 8 0v-6M9 19c1 1 5 1 6 0"/></svg>Linux</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Selenium</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>RPA</span>
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-9 5"/></svg>Git</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4c-2 0-3 1.5-3 4v4c0 2 1 3 3 3h3V8c0-1 .5-2 2-2h5"/><path d="M16 20c2 0 3-1.5 3-4v-4c0-2-1-3-3-3h-3v7c0 1-.5 2-2 2H6"/><circle cx="9" cy="8" r=".8" fill="currentColor"/><circle cx="15" cy="16" r=".8" fill="currentColor"/></svg>Python</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-1.5 16L12 22l-6.5-2L4 4Z"/><path d="M8 9h8M8 13h5"/></svg>HTML</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg>API / Webhook</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="7" rx="4" ry="3"/><path d="M8 10v6c0 3 8 3 8 0v-6M9 19c1 1 5 1 6 0"/></svg>Linux</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Selenium</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>RPA</span>
+  </div></div>
+  <div class="marquee-row reverse"><div class="marquee-track">
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 19c0-2 1-3 3-3s3 1 3 3M12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>GitHub</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.5"/><circle cx="19" cy="6" r="1.5"/><circle cx="5" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M6 7l4 3M18 7l-4 3M6 17l4-3M18 17l-4-3"/></svg>AI</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-1.5 16L12 22l-6.5-2L4 4Z"/><path d="M8 10h7l-.5 4h-5"/></svg>CSS</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg>Playwright</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5l8-1v7H4zM13 4l7-1v8h-7zM4 12h8v7l-8-1zM13 12h7v8l-7-1z"/></svg>Windows</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><path d="M12 7V4M9 4h6"/></svg>BotCity</span>
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 19c0-2 1-3 3-3s3 1 3 3M12 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>GitHub</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.5"/><circle cx="19" cy="6" r="1.5"/><circle cx="5" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M6 7l4 3M18 7l-4 3M6 17l4-3M18 17l-4-3"/></svg>AI</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-1.5 16L12 22l-6.5-2L4 4Z"/><path d="M8 10h7l-.5 4h-5"/></svg>CSS</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg>Playwright</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5l8-1v7H4zM13 4l7-1v8h-7zM4 12h8v7l-8-1zM13 12h7v8l-7-1z"/></svg>Windows</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="11" rx="2"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><path d="M12 7V4M9 4h6"/></svg>BotCity</span>
+  </div></div>
+  <div class="marquee-row"><div class="marquee-track">
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Terminal</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>SQL</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13 4l-2 16"/></svg>Code &lt;/&gt;</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h6v6H5zM13 13h6v6h-6zM11 8h4a2 2 0 0 1 2 2v3M13 16H9a2 2 0 0 1-2-2v-3"/></svg>UiPath</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16V9l4 4 4-4v7"/></svg>Office</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2"/></svg>Automation</span>
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Terminal</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>SQL</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13 4l-2 16"/></svg>Code &lt;/&gt;</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h6v6H5zM13 13h6v6h-6zM11 8h4a2 2 0 0 1 2 2v3M13 16H9a2 2 0 0 1-2-2v-3"/></svg>UiPath</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16V9l4 4 4-4v7"/></svg>Office</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2"/></svg>Automation</span>
+  </div></div>
+  <div class="marquee-row reverse"><div class="marquee-track">
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4c-2 0-3 1.5-3 4v4c0 2 1 3 3 3h3V8c0-1 .5-2 2-2h5"/><path d="M16 20c2 0 3-1.5 3-4v-4c0-2-1-3-3-3h-3v7c0 1-.5 2-2 2H6"/></svg>Python</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7"/></svg>Git</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg>Playwright</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>AI</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-1.5 16L12 22l-6.5-2L4 4Z"/></svg>CSS</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg>API</span>
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4c-2 0-3 1.5-3 4v4c0 2 1 3 3 3h3V8c0-1 .5-2 2-2h5"/><path d="M16 20c2 0 3-1.5 3-4v-4c0-2-1-3-3-3h-3v7c0 1-.5 2-2 2H6"/></svg>Python</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7"/></svg>Git</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg>Playwright</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>AI</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16l-1.5 16L12 22l-6.5-2L4 4Z"/></svg>CSS</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg>API</span>
+  </div></div>
+  <div class="marquee-row"><div class="marquee-track">
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="7" rx="4" ry="3"/><path d="M8 10v6c0 3 8 3 8 0v-6"/></svg>Linux</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>GitHub</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Selenium</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/></svg>SQL</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="11" rx="2"/><path d="M12 7V4"/></svg>BotCity</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/></svg>Terminal</span>
+    <span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="7" rx="4" ry="3"/><path d="M8 10v6c0 3 8 3 8 0v-6"/></svg>Linux</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg>GitHub</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Selenium</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/></svg>SQL</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="11" rx="2"/><path d="M12 7V4"/></svg>BotCity</span><span class="tech-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/></svg>Terminal</span>
+  </div></div>
+</div>
 
 <header>
   <div class="wrap header-inner">
@@ -648,35 +744,27 @@ window.__dustSafety = setTimeout(function(){
 </script>
 
 <script>
-/* ============ ENTRADA EM POEIRA — particle disintegration ============
-   Quando o site inicia, TODAS as partes — exceto o título da máquina de
-   escrever (.role), que NÃO é tocado — se formam a partir de poeira:
-   uma frente de poeira nasce na ponta esquerda da tela e varre até a
-   foto, como poeira soprada de uma ponta a outra. Cada peça aparece
-   quando a frente passa por ela. A FOTO É A ÚLTIMA: ela se forma a
-   partir do OMBRO — partículas com as cores reais da foto voam da
-   esquerda e pousam primeiro no ombro, e a mancha cresce do ombro até
-   cobrir a foto inteira (a cabeça é a parte final a se formar).
-   A mancha da foto NÃO usa clip-path circular (que deixava uma borda
-   dura cortando a cabeça): é uma máscara de bolhas com degradê macio,
-   então a foto só aparece pela degradação das partículas. */
+/* ============ ENTRADA EM POEIRA DA FOTO — particle disintegration (v11) ============
+   O efeito de partícula do v11, aplicado SÓ na foto do hero (o resto da
+   página — marquee de fundo, cards Liquid Glass e a entrada dos demais
+   elementos — não é tocado). Ao iniciar, uma frente de poeira nasce na
+   ponta esquerda da tela e varre até a foto, como poeira soprada de uma
+   ponta a outra. A FOTO SE FORMA A PARTIR DO OMBRO: grãos quadrados com
+   as cores reais da foto voam da esquerda e pousam primeiro no ombro, e
+   a mancha cresce do ombro até cobrir a foto inteira (a cabeça é a parte
+   final a se formar). A mancha NÃO usa clip-path circular (que deixava
+   uma borda dura cortando a cabeça): é uma máscara de bolhas com degradê
+   macio, então a foto só aparece pela degradação das partículas.
+   O zoom é o do v11: o pulso softPulse (1.20→1.24) no wrapper pai
+   (.hero-photo-inner), com PS = 1.22 corrigindo os pontos dos grãos pra
+   pousarem exatamente sobre o pixel desenhado na tela. */
 (function(){
   var root = document.documentElement;
   var hero = document.getElementById('hero');
   var photo = hero ? hero.querySelector('.hero-photo') : null;
-  if(!hero || !photo){ root.classList.remove('dust-on'); return; }
-  if(window.__dustSafety){ clearTimeout(window.__dustSafety); window.__dustSafety = null; }
+  if(!hero || !photo){ root.classList.remove('photo-dust'); return; }
+  if(window.__photoDustSafety){ clearTimeout(window.__photoDustSafety); window.__photoDustSafety = null; }
   var baseImg = photo.querySelector('img.base');
-
-  /* ---------- peças que nascem da poeira (a digitação fica fora) ---------- */
-  var els = [];
-  function collect(list, kind){
-    for(var i=0;i<list.length;i++) els.push({el:list[i], kind:kind, burst:false, l:0, w:0});
-  }
-  collect(document.querySelectorAll('header'), 'bg');
-  collect(hero.querySelectorAll('.hero-contours, .blob, .hero-name, .hero-sheen, .hero-veil'), 'bg');
-  collect(hero.querySelectorAll('.eyebrow, .lead, .actions, .meta, .hero-hint'), 'content');
-  collect(document.querySelectorAll('main section:not(.hero) .section-head, main section:not(.hero) .panel, main section:not(.hero) .skill, main section:not(.hero) .project, main section:not(.hero) .contact, .footer-inner'), 'content');
 
   /* ---------- canvas da poeira: tela inteira, por cima de tudo, sem clique ---------- */
   var canvas = document.createElement('canvas');
@@ -686,38 +774,55 @@ window.__dustSafety = setTimeout(function(){
   var ctx = canvas.getContext('2d');
   var DPR = Math.min(window.devicePixelRatio || 1, 1.75);
   var VW = window.innerWidth, VH = window.innerHeight;
-  canvas.width = Math.round(VW * DPR);
-  canvas.height = Math.round(VH * DPR);
-  canvas.style.width = VW + 'px';
-  canvas.style.height = VH + 'px';
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-  var heroRect = hero.getBoundingClientRect();
-  var photoRect = photo.getBoundingClientRect();
+  function syncCanvas(){
+    VW = window.innerWidth; VH = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+    var w = Math.round(VW * DPR), h = Math.round(VH * DPR);
+    if(canvas.width !== w || canvas.height !== h){
+      canvas.width = w; canvas.height = h;
+    }
+    canvas.style.width = VW + 'px';
+    canvas.style.height = VH + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  syncCanvas();
+  /* Retângulos AO VIVO: nunca congelar photoRect/heroRect na largada.
+     No mobile o layout se move depois do início (barra do navegador,
+     fontes, imagens) e qualquer coordenada de tela assada nas amostras
+     pousa deslocada — sobre o texto, sobre o rosto, abaixo do hero.
+     Por isso toda posição é derivada do rect lido NESTE quadro. */
+  function livePhotoRect(){ return photo.getBoundingClientRect(); }
+  function liveHeroRect(){ return hero.getBoundingClientRect(); }
 
   /* ---------- foto: amostragem dos pixels reais ---------- */
-  var samples = null;      // [{x,y,c,d}] pontos da foto, ordenados pela distância ao ombro
+  /* Amostras em coordenadas LOCAIS da caixa da foto ({lx,ly,c,d}):
+     nenhum x/y de tela é guardado. A posição na tela de cada grão é
+     rectVivo.left + lx / rectVivo.top + ly, calculada a cada quadro —
+     se o layout se move, os grãos se movem junto, sem deslocar. */
+  var samples = null;      // [{lx,ly,c,d}] pontos locais, ordenados pela distância ao ombro
   var samplePtr = 0;
-  var shoulder = null;     // {x,y} na tela e {lx,ly} dentro da caixa da foto
+  var shoulder = null;     // {lx,ly} dentro da caixa da foto (local, sem tela)
   var maxDist = 0;
-  var samplesTried = false;
+  var builtW = 0, builtH = 0; // tamanho da caixa usado na amostragem atual
 
-  function fallbackShoulder(){
+  function fallbackShoulder(rect){
     // estimativa no enquadramento "contain": o retrato fica centrado e
     // apoiado embaixo; o ombro cai a ~30% da largura e ~76% da altura
-    var lx = photoRect.width * 0.30, ly = photoRect.height * 0.76;
-    shoulder = {x: photoRect.left + lx, y: photoRect.top + ly, lx: lx, ly: ly};
+    var lx = rect.width * 0.30, ly = rect.height * 0.76;
+    shoulder = {lx: lx, ly: ly};
     maxDist = Math.max(
-      Math.hypot(lx, ly), Math.hypot(photoRect.width - lx, ly),
-      Math.hypot(lx, photoRect.height - ly), Math.hypot(photoRect.width - lx, photoRect.height - ly));
+      Math.hypot(lx, ly), Math.hypot(rect.width - lx, ly),
+      Math.hypot(lx, rect.height - ly), Math.hypot(rect.width - lx, rect.height - ly));
   }
-  fallbackShoulder();
+  fallbackShoulder(livePhotoRect());
 
-  function buildSamples(){
-    if(samplesTried) return;
+  function buildSamples(rect){
     if(!baseImg || !baseImg.complete || !baseImg.naturalWidth) return;
-    samplesTried = true;
-    var cw = Math.round(photoRect.width), ch = Math.round(photoRect.height);
+    var cw = Math.round(rect.width), ch = Math.round(rect.height);
+    /* Reamostra se o layout se moveu: caixa com tamanho novo invalida
+       a grade anterior. Tamanho igual = amostras locais seguem válidas
+       (a posição viva é aplicada na hora de desenhar). */
+    if(samples && builtW === cw && builtH === ch) return;
     if(cw < 20 || ch < 20) return;
     var iw = baseImg.naturalWidth, ih = baseImg.naturalHeight;
     // mesmo enquadramento do CSS: object-fit:contain; object-position: center bottom
@@ -737,7 +842,7 @@ window.__dustSafety = setTimeout(function(){
     // PS é o meio desse pulso — corrige os pontos pra casar com o desenho na tela
     var ox = cw * 0.5, oy = ch * 0.4, PS = 1.22;
     shx = ox + (shx - ox) * PS; shy = oy + (shy - oy) * PS;
-    shoulder = {x: photoRect.left + shx, y: photoRect.top + shy, lx: shx, ly: shy};
+    shoulder = {lx: shx, ly: shy};
     var step = VW < 700 ? 10 : 8;
     var arr = [];
     for(var y = step * 0.5; y < ch; y += step){
@@ -749,7 +854,7 @@ window.__dustSafety = setTimeout(function(){
         var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         if(lum < 16) continue; // fundo preto da foto não vira poeira
         var px = ox + (x - ox) * PS, py = oy + (y - oy) * PS;
-        arr.push({x: photoRect.left + px, y: photoRect.top + py,
+        arr.push({lx: px, ly: py,
                   c: 'rgb(' + r + ',' + g + ',' + b + ')',
                   d: Math.hypot(px - shx, py - shy)});
       }
@@ -757,7 +862,19 @@ window.__dustSafety = setTimeout(function(){
     if(!arr.length) return;
     arr.sort(function(p, q){ return p.d - q.d; });
     maxDist = arr[arr.length - 1].d;
+    /* Se é uma REamostragem (o layout se moveu no meio do efeito),
+       preserva o progresso: grãos já em voo guardam lx/ly e seguem o
+       rect vivo sozinhos; aqui só realinha o ponteiro pra fração já
+       varrida da nova grade, sem respawnar a foto inteira. */
+    var hadSamples = !!samples;
+    var prevPtr = samplePtr, prevLen = samples ? samples.length : 0;
     samples = arr;
+    builtW = cw; builtH = ch;
+    if(hadSamples && prevLen > 0){
+      samplePtr = Math.min(arr.length, Math.round((prevPtr / prevLen) * arr.length));
+    } else {
+      samplePtr = 0;
+    }
   }
 
   /* ---------- partículas ---------- */
@@ -776,18 +893,10 @@ window.__dustSafety = setTimeout(function(){
       a: 0.25 + Math.random() * 0.55
     });
   }
-  function burst(rect){
-    var n = 12;
-    for(var i=0;i<n;i++){
-      spawnWind(rect.left + Math.random() * rect.width,
-                rect.top + Math.random() * rect.height, 6);
-    }
-  }
 
   /* ---------- a varredura ---------- */
-  var DUR = 3400;              // a poeira atravessa a tela em ~3,4s
-  var startX = -70;
-  var endX = photoRect.right + 80;
+  var DUR = 2600;              // a poeira atravessa até a foto em ~2,6s
+  var startX = -70;            // endX é VIVO (rect da foto a cada quadro)
   var t0 = performance.now() + 90;
   var raf = 0, done = false;
 
@@ -797,12 +906,7 @@ window.__dustSafety = setTimeout(function(){
     if(done) return;
     done = true;
     cancelAnimationFrame(raf);
-    root.classList.remove('dust-on');
-    for(var i=0;i<els.length;i++){
-      els[i].el.style.opacity = '';
-      els[i].el.style.clipPath = '';
-      els[i].el.style.filter = '';
-    }
+    root.classList.remove('photo-dust');
     photo.style.opacity = '';
     photo.style.clipPath = '';
     photo.style.webkitMaskImage = '';
@@ -811,23 +915,21 @@ window.__dustSafety = setTimeout(function(){
     canvas.style.opacity = '0';
     setTimeout(function(){ if(canvas.parentNode) canvas.parentNode.removeChild(canvas); }, 600);
   }
-  // trava final: aconteça o que acontecer, tudo aparece em 6,5s
-  setTimeout(cleanup, 6500);
-
-  // mede as peças uma única vez, no primeiro quadro
-  var measured = false;
-  function measure(){
-    for(var i=0;i<els.length;i++){
-      var r = els[i].el.getBoundingClientRect();
-      els[i].l = r.left; els[i].w = r.width; els[i].rect = r;
-    }
-    measured = true;
-  }
+  // trava final: aconteça o que acontecer, a foto aparece em 6s
+  setTimeout(cleanup, 6000);
 
   function frame(now){
     if(done) return;
-    if(!measured) measure();
-    buildSamples();
+    syncCanvas();
+    /* Rects LIDOS NESTE QUADRO — a base de tudo abaixo. Se o layout se
+       moveu (tamanho da caixa mudou), buildSamples reamostra; se só a
+       posição mudou, lx/ly + este rect recolocam cada grão no lugar. */
+    var photoRect = livePhotoRect();
+    var heroRect = liveHeroRect();
+    if(!samples) fallbackShoulder(photoRect);
+    buildSamples(photoRect);
+    var endX = photoRect.right + 80;
+    var shoulderX = photoRect.left + shoulder.lx;
     var u = clamp01((now - t0) / DUR);
     // frente rápida no começo e mais lenta no fim: a foto ganha tempo pra se formar
     var e = 1 - Math.pow(1 - u, 2.2);
@@ -845,29 +947,12 @@ window.__dustSafety = setTimeout(function(){
       }
     }
 
-    /* revela cada peça conforme a frente passa por ela (esquerda → direita) */
-    for(var i=0;i<els.length;i++){
-      var it = els[i];
-      var p = it.kind === 'bg'
-        ? clamp01((waveX - it.l) / Math.max(it.w, 1))
-        : clamp01((waveX - (it.l - 46)) / (it.w + 92));
-      it.el.style.opacity = String(it.kind === 'bg' ? Math.min(1, p * 2.5) : p);
-      it.el.style.clipPath = 'inset(0 ' + ((1 - p) * 100).toFixed(1) + '% 0 0)';
-      if(it.kind === 'content'){
-        it.el.style.filter = p >= 1 ? '' : 'blur(' + ((1 - p) * 5).toFixed(1) + 'px)';
-        if(p > 0.04 && !it.burst){
-          it.burst = true;
-          if(it.rect && it.rect.bottom > 0 && it.rect.top < VH) burst(it.rect);
-        }
-      }
-    }
-
-    /* a foto por último, nascendo do ombro — SEM clip-path de círculo:
+    /* a foto se forma a partir do ombro — SEM clip-path de círculo:
        nada de borda dura cortando a cabeça. A foto se dissolve por uma
-       máscara de bolhas macias (o mesmo truque do rastro líquido): um
-       núcleo suave no ombro + bolhas irregulares girando na frente do
-       anel. A "borda" da revelação é poeira desfocada, nunca uma linha. */
-    var pp = clamp01((waveX - (shoulder.x - 50)) / Math.max(endX - (shoulder.x - 50), 1));
+       máscara de bolhas macias: um núcleo suave no ombro + bolhas
+       irregulares girando na frente do anel. A "borda" da revelação é
+       poeira desfocada, nunca uma linha. */
+    var pp = clamp01((waveX - (shoulderX - 50)) / Math.max(endX - (shoulderX - 50), 1));
     var ringR = pp * maxDist * 1.1;
     photo.style.opacity = pp <= 0 ? '0' : String(Math.min(1, pp * 6));
     if(pp <= 0){
@@ -895,16 +980,19 @@ window.__dustSafety = setTimeout(function(){
       photo.style.maskImage = dmask;
     }
 
-    /* grãos da foto: o anel que sai do ombro acorda os pixels em ordem */
+    /* grãos da foto: o anel que sai do ombro acorda os pixels em ordem.
+       O grão guarda só o alvo LOCAL (lx,ly) e o deslocamento de partida
+       (dx,dy) — nunca coordenada de tela — então o pouso é recalculado
+       pelo rect vivo em todo quadro, mesmo no meio do voo. */
     if(samples && pp > 0){
       var cap = 150;
       while(samplePtr < samples.length && samples[samplePtr].d <= ringR + 42 && cap > 0){
         var sm = samples[samplePtr++];
         cap--;
         grains.push({
-          hx: sm.x, hy: sm.y,
-          sx: sm.x - 50 - Math.random() * 120,
-          sy: sm.y + (Math.random() * 38 - 19),
+          lx: sm.lx, ly: sm.ly,
+          dx: -50 - Math.random() * 120,
+          dy: Math.random() * 38 - 19,
           t0: now + Math.random() * 110,
           dur: 400 + Math.random() * 280,
           size: (VW < 700 ? 10 : 8) * 0.72,
@@ -938,8 +1026,10 @@ window.__dustSafety = setTimeout(function(){
       var alpha = q <= 1 ? 0.35 + 0.65 * eo : Math.max(0, 1 - (q - 1) / 0.55);
       ctx.globalAlpha = alpha;
       ctx.fillStyle = gp.c;
-      var gx = gp.sx + (gp.hx - gp.sx) * eo;
-      var gy = gp.sy + (gp.hy - gp.sy) * eo;
+      /* pouso pelo rect VIVO deste quadro: alvo e partida derivam dele */
+      var hx = photoRect.left + gp.lx, hy = photoRect.top + gp.ly;
+      var gx = (hx + gp.dx) + (hx - (hx + gp.dx)) * eo;
+      var gy = (hy + gp.dy) + (hy - (hy + gp.dy)) * eo;
       ctx.fillRect(gx - gp.size / 2, gy - gp.size / 2, gp.size, gp.size);
     }
     ctx.globalAlpha = 1;
@@ -948,6 +1038,373 @@ window.__dustSafety = setTimeout(function(){
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+/* ============ 3D LIQUID GLASS — líquido neon (Sobre) + spotlight (Projetos) ============
+   Canvas leve por card de "Sobre mim": fluido viscoso #39FF14 / #84CC16
+   borrado (blur 24px via CSS) em z-index 0, conteúdo em z-index 2 com
+   text-shadow (sem difusor sólido). Reage ao cursor com lerp via rAF e
+   ao scroll com slosh por velocidade (listener passivo). Pausa fora da
+   viewport via IntersectionObserver. Projetos: só sheen radial violeta/verde. */
+(function(){
+  var aboutSection = document.getElementById('sobre');
+  var panels = aboutSection ? Array.prototype.slice.call(aboutSection.querySelectorAll('.panel')) : [];
+  var projects = Array.prototype.slice.call(document.querySelectorAll('#projetos .project'));
+
+  /* ---------- Spotlight dos Projetos (lerp suave) ---------- */
+  projects.forEach(function(card){
+    var tx = 0.5, ty = 0.5, cx = 0.5, cy = 0.5, raf = 0, hovering = false;
+    function loop(){
+      cx += (tx - cx) * 0.14;
+      cy += (ty - cy) * 0.14;
+      card.style.setProperty('--mx', (cx * 100).toFixed(2) + '%');
+      card.style.setProperty('--my', (cy * 100).toFixed(2) + '%');
+      if (hovering || Math.abs(tx-cx) > 0.001 || Math.abs(ty-cy) > 0.001) raf = requestAnimationFrame(loop);
+      else raf = 0;
+    }
+    function kick(){ if(!raf) raf = requestAnimationFrame(loop); }
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      tx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      ty = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      hovering = true; kick();
+    }, {passive:true});
+    card.addEventListener('pointerleave', function(){ hovering = false; kick(); }, {passive:true});
+  });
+
+  if(!panels.length) return;
+
+  /* ---------- Scroll: velocidade + direção (passivo) ---------- */
+  var lastY = window.scrollY || 0, scrollVel = 0, slosh = 0;
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY || 0;
+    var v = y - lastY;
+    lastY = y;
+    scrollVel += (v - scrollVel) * 0.35;
+  }, {passive:true});
+
+  /* ---------- Estado por card ---------- */
+  var states = panels.map(function(panel){
+    var canvas = document.createElement('canvas');
+    canvas.className = 'liquid-canvas';
+    canvas.setAttribute('aria-hidden','true');
+    panel.insertBefore(canvas, panel.firstChild);
+    var ctx = canvas.getContext('2d');
+    var st = {
+      panel: panel, canvas: canvas, ctx: ctx,
+      w: 0, h: 0,
+      tx: 0.5, ty: 0.72, cx: 0.5, cy: 0.72,
+      hover: false, near: false, phase: Math.random() * 6.28
+    };
+    function resize(){
+      var r = panel.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      st.w = Math.max(1, r.width); st.h = Math.max(1, r.height);
+      canvas.width = Math.round(st.w * dpr);
+      canvas.height = Math.round(st.h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    st.resize = resize;
+    resize();
+
+    function onMove(e){
+      var r = panel.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width;
+      var ny = (e.clientY - r.top) / r.height;
+      var inside = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
+      var near = nx >= -0.35 && nx <= 1.35 && ny >= -0.35 && ny <= 1.35;
+      st.near = near;
+      panel.classList.toggle('is-near', near && !inside);
+      if(near){
+        st.tx = Math.min(1.08, Math.max(-0.08, nx));
+        st.ty = Math.min(1.08, Math.max(-0.08, ny));
+        st.hover = inside;
+      } else { st.hover = false; }
+    }
+    window.addEventListener('pointermove', onMove, {passive:true});
+    panel.addEventListener('pointerleave', function(){ st.hover = false; }, {passive:true});
+    return st;
+  });
+
+  window.addEventListener('resize', function(){ states.forEach(function(s){ s.resize(); }); }, {passive:true});
+
+  function drawBlob(ctx, x, y, r, color){
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(57,255,20,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+
+  var running = false, rafId = 0, t = 0;
+  function frame(){
+    if(!running) return;
+    t += 0.016;
+    slosh += (scrollVel - slosh) * 0.08;
+    scrollVel *= 0.88;
+    var sloshClamped = Math.max(-36, Math.min(36, slosh * 0.9));
+    states.forEach(function(st, idx){
+      // lerp suave em direção ao cursor (ou repouso orgânico)
+      var destX = st.near ? st.tx : 0.5 + 0.22 * Math.sin(t * 0.6 + st.phase);
+      var destY = st.near ? st.ty : 0.74 + 0.08 * Math.cos(t * 0.5 + st.phase);
+      st.cx += (destX - st.cx) * 0.055;
+      st.cy += (destY - st.cy) * 0.055;
+      var ctx = st.ctx, w = st.w, h = st.h;
+      if(!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+      var mainX = st.cx * w;
+      var mainY = st.cy * h + sloshClamped * 0.55 + Math.sin(t * 1.4 + idx) * 6;
+      var tiltX = sloshClamped * 0.35;
+      var R = Math.max(w, h) * 0.62;
+      // corpo principal viscoso
+      drawBlob(ctx, mainX + tiltX, mainY, R, 'rgba(57,255,20,0.95)');
+      // segundo corpo — lima, deriva oposta, cria o estiramento orgânico
+      drawBlob(ctx, w - mainX * 0.72 + tiltX * 0.6, h * 0.88 - (st.cy - 0.5) * h * 0.3 + sloshClamped * 0.3, R * 0.72, 'rgba(132,204,22,0.85)');
+      // brilho de ondulação que orbita devagar
+      drawBlob(ctx, w * (0.5 + 0.34 * Math.sin(t * 0.7 + st.phase)), h * (0.62 + 0.22 * Math.cos(t * 0.9 + st.phase)) + sloshClamped * 0.4, R * 0.42, 'rgba(57,255,20,0.70)');
+    });
+    rafId = requestAnimationFrame(frame);
+  }
+  function start(){ if(!running){ running = true; rafId = requestAnimationFrame(frame); } }
+  function stop(){ running = false; if(rafId) cancelAnimationFrame(rafId); rafId = 0; }
+
+  /* Pausa o loop quando "Sobre mim" sai da tela */
+  if('IntersectionObserver' in window && aboutSection){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting) start(); else stop(); });
+    }, {threshold: 0.02});
+    io.observe(aboutSection);
+  } else { start(); }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+})();
+</script>
+
+<script>
+(function(){
+  var badges = Array.prototype.slice.call(document.querySelectorAll('.tech-badge'));
+  if(!badges.length) return;
+  var mx=-9999,my=-9999, raf=0;
+  var state = badges.map(function(b){ return {el:b, ox:0, oy:0, tx:0, ty:0, s:1, ts:1, o:0.30, to:0.30}; });
+  window.addEventListener('pointermove', function(e){ mx=e.clientX; my=e.clientY; if(!raf) raf=requestAnimationFrame(loop); }, {passive:true});
+  function loop(){
+    var alive=false;
+    state.forEach(function(st){
+      var r=st.el.getBoundingClientRect();
+      var cx=r.left+r.width/2 - st.ox, cy=r.top+r.height/2 - st.oy;
+      var dx=cx-mx, dy=cy-my; var dist=Math.hypot(dx,dy);
+      if(dist<150 && dist>1){
+        var force=(1-dist/150);
+        st.tx=(dx/dist)*force*18; st.ty=(dy/dist)*force*18; st.ts=1+force*0.18; st.to=0.30+force*0.70;
+        st.el.style.borderColor='rgba(168,85,247,0.85)';
+        st.el.style.boxShadow='0 0 18px rgba(0,240,255,0.35), 0 0 22px rgba(168,85,247,0.35)';
+        st.el.style.color='#00F0FF';
+      } else { st.tx=0; st.ty=0; st.ts=1; st.to=0.30; st.el.style.borderColor=''; st.el.style.boxShadow=''; st.el.style.color=''; }
+      st.ox += (st.tx-st.ox)*0.14; st.oy += (st.ty-st.oy)*0.14; st.s += (st.ts-st.s)*0.14; st.o += (st.to-st.o)*0.14;
+      if(Math.abs(st.tx-st.ox)>0.1||Math.abs(st.s-st.ts)>0.01) alive=true;
+      st.el.style.transform='translate3d('+st.ox.toFixed(2)+'px,'+st.oy.toFixed(2)+'px,0) scale('+st.s.toFixed(3)+')';
+      st.el.style.opacity=st.o.toFixed(3);
+    });
+    if(alive || Math.abs(mx)>0) raf=requestAnimationFrame(loop); else raf=0;
+  }
+  raf=requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+/* ============ ENTRADA — PARTICLE DISINTEGRATION (fora do hero) ============
+   Restaura a entrada por desintegração de partículas ao carregar a
+   página, SÓ nos elementos fora do hero: header, textos do hero
+   (menos o título da máquina de escrever, que digita por conta
+   própria), títulos de seção, painéis de "Sobre mim", pills de
+   "Habilidades", cards de "Projetos", bloco de contato e rodapé.
+   Cada elemento se forma da esquerda pra direita: o recorte
+   (clip-path) abre em varredura enquanto uma poeira fina de
+   partículas — nas cores do próprio elemento (branco/prata, verde
+   neon, roxo neon) — descola da frente de onda, deriva pra direita
+   e um pouco pra cima, encolhe e some. As posições são medidas pelo
+   retângulo AO VIVO de cada elemento a cada quadro, então nenhum
+   grão pousa deslocado. A poeira da foto (#dustCanvas), o marquee
+   de fundo e os cards Liquid Glass não são tocados por este script. */
+(function(){
+  var root = document.documentElement;
+  var SELECTORS = [
+    'header',
+    '.hero-content .eyebrow',
+    '.hero-content .lead',
+    '.hero-content .actions',
+    '.hero-content .meta',
+    '.section-head',
+    '.panel',
+    '.skill',
+    '.project',
+    '.contact',
+    'footer .footer-inner'
+  ];
+  var targets = [];
+  SELECTORS.forEach(function(sel){
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){
+      if(targets.indexOf(el) === -1) targets.push(el);
+    });
+  });
+  // ordem do documento = ordem da varredura
+  targets.sort(function(a, b){
+    var pos = a.compareDocumentPosition(b);
+    if(pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+    if(pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+    return 0;
+  });
+  if(!targets.length){ root.classList.remove('pdx-boot'); return; }
+  if(window.__pdxFailsafe){ clearTimeout(window.__pdxFailsafe); window.__pdxFailsafe = null; }
+
+  var DURATION = 850;   // ms da varredura de cada elemento
+  var STAGGER = 28;     // ms entre um elemento e o próximo
+  var MAX_DELAY = 260;  // teto do atraso: a página inteira se forma em ~1,1s
+
+  function paletteFor(el){
+    if(el.tagName === 'HEADER') return ['226,232,240', '168,85,247', '192,132,252'];
+    if(el.classList.contains('panel')) return ['168,85,247', '57,255,20', '233,213,255'];
+    if(el.classList.contains('project')) return ['168,85,247', '192,132,252', '57,255,20'];
+    if(el.classList.contains('skill')) return ['57,255,20', '226,232,240'];
+    if(el.classList.contains('contact')) return ['200,255,0', '244,246,238'];
+    if(el.closest && el.closest('.hero')) return ['244,246,238', '200,255,0'];
+    return ['255,255,255', '203,213,225'];
+  }
+
+  var items = targets.map(function(el, i){
+    return {
+      el: el,
+      delay: Math.min(i * STAGGER, MAX_DELAY),
+      colors: paletteFor(el),
+      done: false
+    };
+  });
+
+  /* ---------- estado inicial (sob o .pdx-boot, sem flash) ---------- */
+  items.forEach(function(it){
+    var d = it.delay + 'ms';
+    var ease = 'cubic-bezier(.22,.61,.21,1)';
+    it.el.style.transition =
+      'clip-path ' + DURATION + 'ms ' + ease + ' ' + d + ', ' +
+      'opacity 450ms ease ' + d + ', ' +
+      'transform ' + DURATION + 'ms ' + ease + ' ' + d + ', ' +
+      'filter ' + DURATION + 'ms ' + ease + ' ' + d;
+    it.el.style.clipPath = 'inset(0 100% 0 0)';
+    it.el.style.webkitClipPath = 'inset(0 100% 0 0)';
+    it.el.style.opacity = '0';
+    it.el.style.transform = 'translateX(-14px)';
+    it.el.style.filter = 'blur(5px)';
+  });
+  void document.body.offsetWidth; // garante o estado inicial antes de soltar
+
+  /* ---------- canvas da poeira (tela cheia, transparente) ---------- */
+  var canvas = document.createElement('canvas');
+  canvas.id = 'pdxCanvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext('2d');
+  function sizeCanvas(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas, {passive:true});
+
+  var parts = [];
+  var MAXP = window.innerWidth < 768 ? 380 : 720;
+  function spawn(it, frontX, rect){
+    if(parts.length >= MAXP) return;
+    var colors = it.colors;
+    parts.push({
+      x: frontX + (Math.random() - 0.35) * 14,
+      y: rect.top + Math.random() * rect.height,
+      vx: 0.35 + Math.random() * 1.25,    // vento pra direita…
+      vy: -(0.04 + Math.random() * 0.5),  // …e um pouco pra cima
+      size: 1.5 + Math.random() * 1.5,    // 1,5px a 3px
+      life: 42 + Math.random() * 46,
+      age: 0,
+      c: colors[(Math.random() * colors.length) | 0]
+    });
+  }
+
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+  var startTime = 0;
+  var totalTime = MAX_DELAY + DURATION + 700; // cauda pros grãos sumirem
+  var raf = 0;
+  function frame(now){
+    if(!startTime) startTime = now;
+    var elapsed = now - startTime;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    var anyActive = false;
+    items.forEach(function(it){
+      var local = elapsed - it.delay;
+      if(local < 0 || local > DURATION) { if(local > DURATION) it.done = true; return; }
+      anyActive = true;
+      var progress = easeOutCubic(local / DURATION);
+      // retângulo AO VIVO a cada quadro: a frente acompanha o elemento
+      var rect = it.el.getBoundingClientRect();
+      if(rect.width < 4 || rect.height < 4) return;
+      if(rect.bottom < -40 || rect.top > window.innerHeight + 40) return;
+      var frontX = rect.left + rect.width * progress;
+      var n = rect.height > 90 ? 4 : 2;
+      for(var s = 0; s < n; s++) spawn(it, frontX, rect);
+    });
+    for(var i = parts.length - 1; i >= 0; i--){
+      var pt = parts[i];
+      pt.age++;
+      if(pt.age >= pt.life){ parts.splice(i, 1); continue; }
+      pt.vx *= 0.985; // arrasto de ar suave
+      pt.vy = pt.vy * 0.985 - 0.002;
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      var k = 1 - pt.age / pt.life;
+      ctx.fillStyle = 'rgba(' + pt.c + ',' + (k * k).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, Math.max(pt.size * 0.5 * (0.35 + 0.65 * k), 0.2), 0, 6.2832);
+      ctx.fill();
+    }
+    if(elapsed < totalTime || anyActive || parts.length){
+      raf = requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if(canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      raf = 0;
+    }
+  }
+
+  /* ---------- dispara a varredura ---------- */
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      root.classList.remove('pdx-boot');
+      items.forEach(function(it){
+        it.el.style.clipPath = 'inset(0 0% 0 0)';
+        it.el.style.webkitClipPath = 'inset(0 0% 0 0)';
+        it.el.style.opacity = '1';
+        it.el.style.transform = 'translateX(0px)';
+        it.el.style.filter = 'blur(0px)';
+      });
+      raf = requestAnimationFrame(frame);
+      /* limpeza: devolve cada elemento ao CSS puro da página */
+      setTimeout(function(){
+        items.forEach(function(it){
+          it.el.style.removeProperty('transition');
+          it.el.style.removeProperty('clip-path');
+          it.el.style.removeProperty('-webkit-clip-path');
+          it.el.style.removeProperty('opacity');
+          it.el.style.removeProperty('transform');
+          it.el.style.removeProperty('filter');
+        });
+      }, MAX_DELAY + DURATION + 150);
+    });
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ if(raf) cancelAnimationFrame(raf); raf = 0; }
+    else if(!raf && canvas.parentNode){ raf = requestAnimationFrame(frame); }
+  });
 })();
 </script>
 
