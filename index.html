@@ -358,15 +358,9 @@
     box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65);
     position:relative;overflow:hidden;isolation:isolate;color:#fff;
     display:flex;flex-direction:column;gap:10px;
-    --mx:50%;--my:50%;--spot:0;
     transition:border-color .3s ease, box-shadow .3s ease;
   }
-  .project::after{
-    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
-    background:radial-gradient(280px circle at var(--mx) var(--my), rgba(168,85,247,0.28), rgba(57,255,20,0.14) 42%, transparent 68%);
-    opacity:var(--spot);transition:opacity .35s ease;
-  }
-  .project:hover{--spot:1;border-color:#C084FC;box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65), 0 0 22px rgba(168,85,247,0.28)}
+  .project:hover{border-color:#C084FC;box-shadow:inset 0 1px 1px rgba(233,213,255,0.35), 0 12px 32px rgba(0,0,0,0.65), 0 0 22px rgba(168,85,247,0.28)}
   .project .tag{
     align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
     background:rgba(255,255,255,0.09);border:1px solid rgba(168,85,247,0.35);padding:6px 9px;border-radius:999px;color:#E5E7EB;text-shadow:0 1px 4px rgba(0,0,0,0.92);
@@ -1089,7 +1083,7 @@
 </script>
 
 <script>
-/* ============ GOSMA neon LEVE (Sobre) + spotlight (Projetos) ============
+/* ============ GOSMA neon LEVE (Sobre) ============
    Versão leve, pensada pra rodar bem em outras máquinas e no celular:
    - SEM filtro SVG gooey, SEM bolhas/metaballs e SEM gotas: cada card
      desenha UM único caminho (a poça ondulada da base) + 3 bolhas
@@ -1111,28 +1105,6 @@
 (function(){
   var aboutSection = document.getElementById('sobre');
   var panels = aboutSection ? Array.prototype.slice.call(aboutSection.querySelectorAll('.panel')) : [];
-  var projects = Array.prototype.slice.call(document.querySelectorAll('#projetos .project'));
-
-  /* ---------- Spotlight dos Projetos (lerp suave, só no hover) ---------- */
-  projects.forEach(function(card){
-    var tx = 0.5, ty = 0.5, cx = 0.5, cy = 0.5, raf = 0, hovering = false;
-    function loop(){
-      cx += (tx - cx) * 0.14;
-      cy += (ty - cy) * 0.14;
-      card.style.setProperty('--mx', (cx * 100).toFixed(2) + '%');
-      card.style.setProperty('--my', (cy * 100).toFixed(2) + '%');
-      if (hovering || Math.abs(tx-cx) > 0.001 || Math.abs(ty-cy) > 0.001) raf = requestAnimationFrame(loop);
-      else raf = 0;
-    }
-    function kick(){ if(!raf) raf = requestAnimationFrame(loop); }
-    card.addEventListener('pointermove', function(e){
-      var r = card.getBoundingClientRect();
-      tx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-      ty = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      hovering = true; kick();
-    }, {passive:true});
-    card.addEventListener('pointerleave', function(){ hovering = false; kick(); }, {passive:true});
-  });
 
   if(!panels.length) return;
 
