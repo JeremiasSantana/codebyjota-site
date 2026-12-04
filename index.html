@@ -283,7 +283,7 @@
   .hero.touched .hero-hint{opacity:0}
 
   /* Sections */
-  section{padding:28px 0}
+  section{padding:28px 0;scroll-margin-top:84px}
   /* Habilidades descida: respiro maior entre a caixa do Sobre mim e Habilidades */
   #habilidades{padding-top:64px}
   /* Projetos descida: respiro maior entre Habilidades e Projetos, mesmo padrão */
@@ -3489,9 +3489,14 @@
       de ícones parecem num plano físico mais fundo, atrás do vidro.
       O wrapper fixo é sobredimensionado (top/bottom:-15vh), então o
       deslocamento nunca expõe vão preto. Só transform (GPU).
-   3) ÂNCORAS: todos os links internos (#sobre, #habilidades,
-      #projetos, #contato e os botões do hero) passam pelo
-      lenis.scrollTo(alvo, {offset:-72, duration:1.1}).
+   3) ÂNCORAS: handler unificado por delegação cobre todos os links
+      internos a[href^="#"] (#sobre, #habilidades, #projetos, #contato,
+      botões do hero e logo → y=0): com Lenis, lenis.scrollTo(alvo,
+      {offset:-(header.offsetHeight+16), duration:1.15,
+      easing:quartic ease-out}); sem Lenis, fallback próprio em
+      requestAnimationFrame (1100ms, mesma curva). Hash via
+      history.pushState após iniciar a rolagem; menu mobile fecha no
+      clique. Seções com scroll-margin-top:84px reforçam o pouso.
    Conflito de roda resolvido no palco do cilindro (ver o handler de
    wheel da roleta): data-lenis-prevent + preventDefault consomem o
    gesto sobre o palco, sem saltos de página.
@@ -3543,22 +3548,107 @@
     if(lenis){ lenis.destroy(); lenis = null; window.__lenis = null; }
   }, {once:true});
 
-  /* ---------- âncoras suaves via Lenis ---------- */
-  var anchors = document.querySelectorAll('a[href^="#"]');
-  Array.prototype.forEach.call(anchors, function(a){
-    a.addEventListener('click', function(e){
-      var id = a.getAttribute('href');
-      if(!id || id.length < 2) return;
-      var target = document.querySelector(id);
-      if(!target) return;
-      if(lenis){
-        e.preventDefault();
-        lenis.scrollTo(target, {offset: -72, duration: 1.1});
-        if(window.history && window.history.pushState) window.history.pushState(null, '', id);
+  /* ---------- âncoras suaves: handler UNIFICADO (delegação) ----------
+     Um único listener em document cobre TODOS os links internos
+     a[href^="#"] — menu desktop, itens mobile, botões CTA do hero e a
+     logo/marca (#, #top, #inicio, #hero → volta suave pra y=0) — sem
+     exceção e sem salto nativo: preventDefault() sempre que o destino
+     existe (ou é o topo). Com Lenis ativo, o clique vai por
+     lenis.scrollTo(alvo, {offset:-headerOffset, duration:1.15,
+     easing:quartic ease-out}); sem Lenis, um fallback próprio em
+     requestAnimationFrame (1100ms, mesma curva quártica) rola a janela
+     quadro a quadro — window.scrollY avança continuamente, então a
+     desintegração de partículas do hero e a gosma do "Sobre mim"
+     animam fluidas durante o deslize. O offset do header é MEDIDO na
+     hora (header.offsetHeight + 16, ~84px) e o hash da URL é atualizado
+     com history.pushState DEPOIS de iniciar a rolagem, sem pulo. No
+     mobile, qualquer menu/drawer aberto fecha na hora do clique. */
+  function easeOutQuart(t){ return 1 - Math.pow(1 - t, 4); }
+  function headerOffset(){
+    var h = document.querySelector('header');
+    return h ? (h.offsetHeight + 16) : 84;
+  }
+  var fallbackRaf = 0;
+  function cancelFallback(){
+    if(fallbackRaf){ cancelAnimationFrame(fallbackRaf); fallbackRaf = 0; }
+  }
+  function fallbackScrollTo(targetY, duration){
+    cancelFallback();
+    var startY = window.scrollY || window.pageYOffset || 0;
+    var dist = targetY - startY;
+    if(Math.abs(dist) < 1){ window.scrollTo(0, targetY); return; }
+    if(reduced){ window.scrollTo(0, targetY); return; }
+    var dur = duration || 1100;
+    var t0 = 0;
+    function step(now){
+      if(!t0) t0 = now;
+      var p = (now - t0) / dur;
+      if(p >= 1){
+        window.scrollTo(0, targetY);
+        fallbackRaf = 0;
+        return;
       }
-      /* sem Lenis (movimento reduzido ou CDN fora do ar): o clique
-         segue o comportamento nativo da âncora, sem suavização. */
-    });
+      var y = startY + dist * easeOutQuart(p);
+      window.scrollTo(0, y);
+      fallbackRaf = requestAnimationFrame(step);
+    }
+    fallbackRaf = requestAnimationFrame(step);
+  }
+  function closeMobileNav(){
+    /* Menu do tradutor (único menu suspenso do header hoje) */
+    var tMenu = document.getElementById('translatorMenu');
+    var tBtn = document.getElementById('translatorBtn');
+    if(tMenu && !tMenu.hidden) tMenu.hidden = true;
+    if(tBtn) tBtn.setAttribute('aria-expanded', 'false');
+    /* Padrões genéricos de drawer/menu mobile, se existirem */
+    var openEls = document.querySelectorAll('.mobile-menu.open, .mobile-nav.open, .nav-menu.open, #mobileMenu.open, [data-mobile-menu].open');
+    Array.prototype.forEach.call(openEls, function(el){ el.classList.remove('open'); });
+    document.body.classList.remove('menu-open', 'nav-open', 'mobile-menu-open');
+    var hdr = document.querySelector('header');
+    if(hdr) hdr.classList.remove('menu-open', 'nav-open');
+    var toggles = document.querySelectorAll('.menu-toggle[aria-expanded="true"], .hamburger[aria-expanded="true"], .menu-btn[aria-expanded="true"]');
+    Array.prototype.forEach.call(toggles, function(b){ b.setAttribute('aria-expanded', 'false'); });
+    var nav = document.querySelector('header nav');
+    if(nav) nav.classList.remove('open', 'is-open');
+  }
+  function smoothScrollToTarget(target, href){
+    var off = headerOffset();
+    var isTop = !target;
+    var targetY = 0;
+    if(!isTop){
+      targetY = target.getBoundingClientRect().top + (window.scrollY || 0) - off;
+      if(targetY < 0) targetY = 0;
+    }
+    if(lenis){
+      cancelFallback();
+      if(isTop){
+        lenis.scrollTo(0, {duration: 1.15, easing: easeOutQuart});
+      } else {
+        lenis.scrollTo(target, {offset: -off, duration: 1.15, easing: easeOutQuart});
+      }
+    } else {
+      fallbackScrollTo(targetY, 1100);
+    }
+    /* Hash limpo, sem salto: só depois de a rolagem já ter começado */
+    if(window.history && window.history.pushState){
+      try{ window.history.pushState(null, '', href); }catch(err){}
+    }
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a) return;
+    var href = a.getAttribute('href');
+    if(!href) return;
+    var isTopHref = (href === '#' || href === '#top' || href === '#inicio' || href === '#hero');
+    var target = null;
+    if(!isTopHref){
+      if(href.length < 2) return;
+      try{ target = document.querySelector(href); }catch(err){ target = null; }
+      if(!target) return; /* destino inexistente: não intercepta */
+    }
+    e.preventDefault();
+    closeMobileNav();
+    smoothScrollToTarget(target, href === '#' ? '#top' : href);
   });
 
   /* ---------- revelações geométricas: IntersectionObserver, 1x ---------- */
